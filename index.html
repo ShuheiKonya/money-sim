@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ふたりのお金シミュレーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFF7F0;--card:#FFFDFB;--ink:#3A3350;--ink2:#5A5270;--ac:#C2416B;--pink:#FFD9E4;--mint:#CFF0E2;--sky:#D7EBFF;--butter:#FFF0B8;--lav:#E6DEFF;--pinkd:#F59AB6;--mintd:#7FD3B0;--skyd:#8EC3F5;--butterd:#F5CF4A;--lavd:#B7A6F2;--line:#E9E1EC;--num:'M PLUS Rounded 1c','Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Zen Maru Gothic','M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo',sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--card);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:72px;flex-wrap:wrap;padding-block:10px}
+.brand{font-family:var(--num);font-weight:800;font-size:24px;line-height:1.1;display:flex;align-items:center;gap:10px}
+.brand i{width:28px;height:28px;border-radius:50%;background:var(--pinkd);display:inline-block;box-shadow:14px 0 0 var(--skyd)}
+.brand span{margin-left:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.tabs a{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 20px;border-radius:999px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:700;border:2px solid transparent}
+.tabs a b{font-family:var(--num);font-size:14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--card)}
+.tabs a[aria-current=page]{background:var(--pink);border-color:var(--pinkd)}
+@media(max-width:700px){.top{position:static}.brand{font-size:20px}.tabs{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto}.tabs a{flex:none}.wout,.fout{position:static}}
+.tabs a:nth-child(2)[aria-current=page]{background:var(--butter);border-color:var(--butterd)}
+.tabs a:nth-child(3)[aria-current=page]{background:var(--sky);border-color:var(--skyd)}
+.view{display:none;padding:28px 0 60px}
+.view.on{display:block}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.vh h1{font-family:var(--num);font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.1}
+.vh p{color:var(--ink2);margin-top:6px}
+.card{background:var(--card);border-radius:28px;padding:22px 24px}
+.card h2{font-size:22px;font-weight:900;margin-bottom:12px}
+.card h3{font-size:17px;font-weight:700;margin:14px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg.big button{min-height:52px;padding:8px 22px;font-size:18px}
+.fld{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.fld>span{flex:1 1 170px;font-weight:700}
+.fld input,.fld select{width:120px;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:17px;text-align:right}
+.fld select{width:auto;max-width:100%;text-align:left}
+.fld em{font-style:normal;color:var(--ink2);min-width:3em}
+.hint{font-size:14px;color:var(--ink2);line-height:1.5}
+.btn{text-decoration:none;min-height:48px;padding:8px 20px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.btn.sub{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.pink{background:var(--ac)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.armed{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+.big{font-family:var(--num);font-weight:800;line-height:1.1}
+</style>
+<header class="top">
+<div class="wrap">
+<p class="brand"><i></i><span>ふたりのお金シミュレーター</span></p>
+<nav class="tabs" aria-label="タブ">
+<a href="#wallet-check" id="t-wallet-check"><b>1</b>お財布タイプ診断</a>
+<a href="#wedding" id="t-wedding"><b>2</b>結婚式・新婚旅行</a>
+<a href="#future" id="t-future"><b>3</b>未来の貯金</a>
+</nav>
+</div>
+</header>
+
+<style>
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.who{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border-radius:28px;padding:16px 22px;margin-bottom:18px}
+.who .prog{margin-left:auto;display:flex;gap:16px;font-weight:700}
+.who .prog span{font-family:var(--num)}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:800px){.qs{grid-template-columns:minmax(0,1fr)}}
+.q{background:var(--card);border-radius:24px;padding:16px 18px}
+.q p{font-weight:700;margin-bottom:10px}
+.q p small{display:inline-block;font-family:var(--num);color:var(--ac);margin-right:8px}
+.q .seg button{font-size:15px;min-height:44px}
+.q.hidden{opacity:.55}
+.resgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+@media(max-width:900px){.resgrid{grid-template-columns:minmax(0,1fr)}}
+.ptype{border-radius:28px;padding:22px 24px}
+.ptype .who2{font-weight:700}
+.ptype .tn{font-family:var(--num);font-weight:800;font-size:40px;line-height:1.15;margin:4px 0}
+.ptype .ts{font-weight:700;margin-bottom:8px}
+.axis{margin-top:10px}
+.axis div{display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0}
+.axis span{width:6.5em;flex:none}
+.axis i{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.8);display:flex}
+.axis i b{display:block;height:12px;border-radius:6px;background:var(--ink)}
+.zure{background:var(--lav);border-radius:28px;padding:22px 24px;text-align:center}
+.zure .big{font-size:84px}
+.zlist{margin:10px 0 0;padding-left:1.2em;text-align:left;font-size:15px}
+.whisper{background:var(--butter);border-radius:28px;padding:22px 24px;margin-top:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.whisper h2{font-size:24px;font-weight:900}
+.whisper .fld{flex:0 0 auto;flex-wrap:nowrap}.whisper .fld>span{flex:0 0 auto}.whisper .fld input{width:140px;font-size:22px}
+</style>
+<main>
+<section class="view wrap" id="v-wallet-check" aria-labelledby="h-wallet">
+<div class="vh"><div><h1 id="h-wallet">お財布タイプ診断</h1><p>8つの質問に、ひとりずつ答えてね。相手の答えは、のぞき見禁止！</p></div><button class="btn sub" type="button" data-act="clear" data-t="d" data-confirm="もう一度押すとクリア">入力をクリア</button></div>
+<div id="d-form"></div>
+<div id="d-out"></div>
+</section>
+
+<style>
+.wgrid{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:960px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.wout{position:sticky;top:96px;display:grid;gap:16px}
+.selfcard{background:var(--butter);border-radius:28px;padding:24px 26px}
+.selfcard .big{font-size:clamp(48px,7vw,76px)}
+.stackbar{display:flex;height:56px;border-radius:18px;overflow:hidden;margin:14px 0 8px;background:var(--card)}
+.stackbar div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;font-size:17px}
+.kv b{font-family:var(--num);text-align:right}
+.src{font-size:13px;color:var(--ink2);line-height:1.5}
+</style>
+<section class="view wrap" id="v-wedding" aria-labelledby="h-wed">
+<div class="vh"><div><h1 id="h-wed">結婚式・新婚旅行</h1><p>人数・スタイル・エリア・旅行先・親からの援助を入れると、ふたりの自己負担がわかります。</p></div><button class="btn sub" type="button" data-act="clear" data-t="w" data-confirm="もう一度押すとクリア">入力をクリア</button></div>
+<div class="wgrid"><div id="w-form" class="card"></div><div id="w-out" class="wout"></div></div>
+</section>
+
+<style>
+.fgrid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1060px){.fgrid{grid-template-columns:minmax(0,1fr)}.fout{position:static!important}}
+.fform{display:grid;gap:16px}
+.fout{position:sticky;top:96px;display:grid;gap:14px}
+.headline{font-family:var(--num);font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.2}
+.headline em{font-style:normal;color:var(--ac)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border-radius:22px;padding:14px 16px}
+.kpi p{font-size:14px;font-weight:700}
+.kpi .big{font-size:clamp(22px,2.4vw,30px);margin-top:4px}
+.kpi small{display:block;font-size:13px;color:var(--ink2);line-height:1.4;margin-top:4px}
+.chartbox{background:var(--card);border-radius:28px;padding:14px 14px 10px;position:relative}
+#cv{width:100%;height:440px;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5;display:none;z-index:2;min-width:180px}
+.tip b{font-family:var(--num)}
+.btns{display:grid;gap:10px;background:var(--card);border-radius:28px;padding:16px 18px}
+.btns .lab{font-weight:900;min-width:5.5em}
+.plans{display:flex;flex-wrap:wrap;gap:8px}
+.plan{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 6px 4px 14px;background:var(--bg);font-weight:700;font-size:15px}
+.plan i{width:22px;height:0;border-top:4px dashed;display:inline-block}
+.plan button{width:32px;height:32px;border-radius:50%;border:0;background:var(--card)}
+.csel{min-height:40px;padding:4px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+.crash-tag{border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;min-width:10.5em;text-align:center}.crash-tag.lehman{background:#FFC2CF}.crash-tag.dip{background:var(--butter)}
+.burden{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:900}
+.b-ok{background:var(--mint)}.b-mid{background:var(--butter)}.b-ng{background:#FFC2CF}
+.note{background:var(--butter);border-radius:18px;padding:10px 14px;font-weight:700;font-size:15px}
+details.more{background:var(--card);border-radius:28px;padding:16px 22px}
+details.more summary{cursor:pointer;font-weight:900;font-size:18px;min-height:36px}
+.ytable{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.ytable th,.ytable td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ytable th{background:var(--bg);position:sticky;top:0}
+.ytable td:last-child,.ytable th:last-child{text-align:left;white-space:normal;min-width:10em}
+.ytable tr.neg td{background:#FFF0F3}
+.scroll{overflow:auto;max-height:520px}
+.fld input::placeholder,.lvgrid input::placeholder{color:#B3ABC0;font-size:14px}
+.lvgrid{display:grid;grid-template-columns:auto 112px auto minmax(0,1fr);gap:8px 10px;align-items:center;margin-top:10px}
+.lvl{font-weight:900;line-height:1.2}
+.lvl small{display:block;font-weight:500;font-size:12px;color:var(--ink2)}
+.lvgrid input{width:112px;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:17px;text-align:right}
+.lvgrid em{font-style:normal;color:var(--ink2);font-size:14px}
+.lvgrid .avg{font-size:13px;color:var(--ink2);background:rgba(255,255,255,.7);border-radius:999px;padding:2px 10px;justify-self:start}
+.seg.glow button{border-color:var(--ac);box-shadow:0 0 0 3px #FFD9E4}
+.pick{color:var(--ac);font-weight:700;font-size:14px;margin-top:6px}
+.gate{background:var(--card);border:3px dashed var(--line);border-radius:28px;padding:40px 28px;min-height:380px;display:grid;place-content:center;gap:16px;text-align:center}
+.gate .headline{font-size:clamp(20px,2.4vw,26px)}
+.miss{display:inline-block;background:var(--butter);border-radius:999px;padding:4px 14px;margin:4px;font-weight:700}
+.pctbox{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--card);border-radius:18px;padding:10px 16px;margin-top:10px;font-size:14px}
+.pctbox b{font-weight:900}.pctbox .m{font-weight:900;color:var(--ac)}
+.seg.lvsel button{display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.seg.lvsel .sv{font-size:12px;font-weight:500;color:var(--ink2)}
+.seg.lvsel button[aria-pressed="true"] .sv{color:#FFF7F0;opacity:.9}
+.keepcard{background:#FFFDFB;border:2px dashed var(--line)}
+</style>
+<section class="view wrap" id="v-future" aria-labelledby="h-fut">
+<div class="vh"><div><h1 id="h-fut">未来の貯金</h1><p id="f-sub">年上のほうが80歳になる年まで、今のお金の価値で、1年ずつ見ていきます。</p></div><button class="btn sub" type="button" data-act="clear" data-t="f" data-confirm="もう一度押すとクリア">入力をクリア</button></div>
+<div class="fgrid"><div id="f-form" class="fform"></div><div id="f-out" class="fout"></div></div>
+<div id="f-table" style="margin-top:20px"></div>
+</section>
+</main>
+
+<footer class="wrap" style="padding:10px 20px 40px"><p class="src">数字は2026年12月時点の公的統計・国内の調査をもとにした概算です。税金や保険、個別の商品のことは専門家に相談してください。</p></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- データ ---------- */
+const Q=[
+ {ax:'k',q:'先月いくら使ったか、だいたい言える？',a:['ぴったり言える','だいたいなら','まったく分からない']},
+ {ax:'k',q:'家計簿やアプリで記録してる？',a:['ずっとつけてる','ときどき','つけたことない']},
+ {ax:'k',q:'旅行の予算、どう決める？',a:['先に上限を決める','ざっくり','行ってから考える']},
+ {ax:'s',q:'ボーナスが入ったら？',a:['まず貯金','半分ずつ','ごほうびに使う']},
+ {ax:'s',q:'3万円の欲しいものを見つけたら？',a:['1週間考える','少し迷って買う','その場で買う']},
+ {ax:'s',q:'「老後のお金」って考える？',a:['よく考える','たまに','正直まだピンとこない']},
+ {ax:'o',q:'相手に自分の貯金額を知られるのは？',a:['全部見せてOK','ざっくりならOK','できれば秘密']},
+ {ax:'o',q:'おこづかいの使い道を話すのは？',a:['ぜんぶ話したい','大きい買い物だけ','自由にさせて']}
+];
+const AX={k:'きっちり度',s:'そなえ度',o:'オープン度'};
+const TYPES={
+ risu:{n:'リス型',s:'コツコツ貯金派',bg:'var(--pink)',d:'将来のために、計画的にためるのが得意。ためすぎて「今」を楽しみ忘れないように。'},
+ kame:{n:'カメ型',s:'マイペース堅実派',bg:'var(--mint)',d:'細かく管理はしないけど、なぜか使いすぎない。大きな出費の前だけは数字を確認しよう。'},
+ iruka:{n:'イルカ型',s:'メリハリ派',bg:'var(--sky)',d:'使うときは使う、でも予算はしっかり決める。先取り貯金と相性ばつぐん。'},
+ neko:{n:'ネコ型',s:'自由気まま派',bg:'var(--butter)',d:'欲しいときが買いどき。管理はちょっと苦手。自動の先取り貯金で「勝手に貯まる」しくみを。'}
+};
+const STYLES={
+ gattai:{n:'ぜんぶ合体型',d:'お給料をひとつにまとめて、ふたりで管理。'},
+ kyotsu:{n:'共通口座＋おこづかい型',d:'生活費は共通口座から、残りはそれぞれ自由に。'},
+ dokuritsu:{n:'独立採算型',d:'それぞれのお財布で、費目ごとに担当を決める。'}
+};
+const WSTYLE=[['hiroen','披露宴'],['small','少人数'],['kyoshiki','挙式だけ'],['photo','写真だけ'],['none','しない']];
+const TRIP={abroad:['海外',126.5],domestic:['国内',28],near:['近場',10],none:['行かない',0]};
+const HOUSES={
+ osaka:[['o-eki','駅近の新築マンション（大阪市）',8100,'m','new'],['o-sub','郊外の新築マンション（北摂）',6300,'m','new'],['o-used','中古マンション（近畿圏）',3190,'m','used'],['o-ken','新築の建売戸建て',4220,'h','new']],
+ tokyo:[['t-kana','新築マンション（神奈川）',7170,'m','new'],['t-sai','新築マンション（埼玉）',6420,'m','new'],['t-chiba','新築マンション（千葉）',5840,'m','new'],['t-used','中古マンション（首都圏）',5330,'m','used'],['t-ken','新築戸建て（首都圏）',5300,'h','new']]
+};
+const WORK=[['a','育休1年→3歳まで時短→フルタイム'],['b','育休1年→すぐフルタイム'],['c','育休1年→3歳まで時短→パート'],['d','出産で退職→末っ子6歳からパート'],['e','出産で退職（そのまま）']];
+const CURVE=[[27,279.4],[32,312.3],[37,340.6],[42,364.3],[47,377.9],[52,388.8],[57,396.2],[62,329.3],[67,285.3]];
+
+/* 生活費の平均（夫婦のみの世帯・住居費をのぞく、万円/月）：全国家計構造調査2024 第1-10表（働いている世帯） */
+const LV_AVG=[24.5,27.6,30.4,28.3];
+const LV_LAB=[['30代',''],['40代',''],['50代',''],['60代','定年まで']];
+const OLDK={shiso:'oldShiso',avg:'oldAvg',yutori:'oldYutori'},OLDN={shiso:'質素',avg:'平均',yutori:'ゆとり'};
+const END_AGE=80,NPATH=5000;
+const DEF={
+ tab:'wallet-check',
+ d:{who:'h',h:[null,null,null,null,null,null,null,null],w:[null,null,null,null,null,null,null,null],show:false,reveal:false},
+ w:{area:null,style:null,guests:null,wedIn:1,trip:null,tripAmt:null,tripLag:0,help:null,giftPer:3.95,costMan:0},
+ f:{sa:null,wa:null,inc:null,cash:null,nisa0:null,lv:[null,null,null,null],rent:null,
+  oldLvl:'avg',oldShiso:22.1,oldAvg:24.6,oldYutori:37.3,
+  kids:null,k1:3,gap:3,path:'pub',work:'a',carer:'w',pLeave:'half',partInc:100,
+  move:null,moveIn:6,rent2:13,moveCost:30,
+  buy:null,buyIn:6,htype:'o-sub',price:6300,down:null,hhelp:null,rtype:'var',rvar:1.4,rfix:3.85,term:35,addRate:0.1,ageCap:80,
+  nisa:null,idx:null,bull:false,ideco:null,knisa:null,
+  keep1:200,keep2:450,keep3:600,
+  rateUp:0,penRate:1,view:'mc',
+  pension:0,taikin:0,retire:65,rSp:5,rAc:4,rSpB:10,rAcB:9,riskSp:18,riskAc:18,birthCost:10,kanri:3,kodate:1,kidBase:85,univLive:0,showTable:false},
+ plans:[]
+};
+const defAt=p=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],DEF);
+/* 計算用：空欄は0、未選択は「なし」 */
+function cf(f){return {...f,inc:f.inc??0,cash:f.cash??0,nisa0:f.nisa0??0,rent:f.rent??0,kids:f.kids??0,move:!!f.move,buy:!!f.buy,down:f.down??0,hhelp:f.hhelp??0,nisa:f.nisa??0,ideco:f.ideco??0,knisa:f.knisa??0,price:f.price??0}}
+function cw(w){return {...w,style:w.style??'none',trip:w.trip??'none',guests:w.guests??0,tripAmt:w.tripAmt??0,help:w.help??0}}
+const hasAge=f=>f.sa!=null&&f.wa!=null;
+const olderAge=f=>Math.max(f.sa,f.wa);
+const olderWho=f=>f.sa===f.wa?'ふたり':f.sa>f.wa?'夫':'妻';
+const atAge=(f,a)=>olderWho(f)==='ふたり'?`ふたりが${a}歳`:`${olderWho(f)}${a}歳`;
+const endAt=f=>atAge(f,END_AGE);
+const inLab=(f,k)=>(k===0?'今年':`${k}年後`)+(hasAge(f)?`（夫${f.sa+k}歳・妻${f.wa+k}歳）`:'');
+const yearOpts=(f,from,to)=>{const o=[];for(let k=from;k<=to;k++)o.push([k,inLab(f,k)]);return o};
+const decIdx=a=>Math.min(3,Math.max(0,Math.floor(a/10)-3));
+const oldLv=f=>f[OLDK[f.oldLvl]||'oldAvg']??0;
+function lvAt(f,ao){if(ao>=f.retire)return oldLv(f);const i=decIdx(ao);for(let j=i;j>=0;j--)if(f.lv[j]!=null)return f.lv[j];for(let j=i+1;j<4;j++)if(f.lv[j]!=null)return f.lv[j];return 0}
+const fr=r=>String(Math.round(r*100)/100);
+function loanTerms(f){
+ const bt=f.move?Math.max(f.buyIn,f.moveIn):f.buyIn,known=f.sa!=null,buyAge=known?f.sa+bt:null;
+ const max=known?Math.max(1,f.ageCap-1-buyAge):f.term,term=Math.min(f.term,max);
+ const base=f.rtype==='var'?f.rvar:f.rfix,rate=Math.round((base+(term>35?f.addRate:0))*1000)/1000;
+ return {bt,buyAge,term,max,rate,capped:term<f.term,kind:f.rtype==='var'?'変動':'固定',payAge:known?buyAge+term:null,known};
+}
+/* 手元に残す預金（時期が重なるときは多いほう） */
+function keepAt(f,t,kids,ao){
+ const ret=ao>=f.retire;
+ if(!kids.length)return ret?f.keep3:f.keep1;
+ const first=kids[0],endK=kids[kids.length-1]+22;
+ if(t<first)return ret?Math.max(f.keep1,f.keep3):f.keep1;
+ if(t<endK)return ret?Math.max(f.keep2,f.keep3):f.keep2;
+ return f.keep3;
+}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function merge(a,b){if(Array.isArray(a))return Array.isArray(b)?b:a;if(a&&typeof a==='object'){const o={};for(const k in a)o[k]=(b&&k in b)?merge(a[k],b[k]):clone(a[k]);return o}return b===undefined||b===null&&a!==null?a:b}
+let S=clone(DEF);
+const SKEY='okane-sim-v4';
+function save(){try{sessionStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+function loadSaved(){try{const t=sessionStorage.getItem(SKEY);return t?JSON.parse(t):null}catch(e){return null}}
+
+/* ---------- 共通の部品 ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const man=n=>{const r=Math.round(n);const s=r<0?'−':'';const a=Math.abs(r);if(a>=10000){const o=Math.floor(a/10000),m=a%10000;return s+o+'億'+(m?m.toLocaleString('ja-JP')+'万':'')+'円'}return s+a.toLocaleString('ja-JP')+'万円'};
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const get=p=>p.split('.').reduce((o,k)=>o[k],S);
+function setp(p,v){const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v}
+const seg=(k,opts,cur,cls='')=>`<div class="seg ${cls}" role="group">${opts.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${esc(JSON.stringify(v))}" aria-pressed="${JSON.stringify(cur)===JSON.stringify(v)}">${l}</button>`).join('')}</div>`;
+const num=(k,label,unit,step=1,min=0,max=99999,hint='',ph='')=>`<label class="fld"><span>${label}</span><input id="i-${k.replace(/\./g,'-')}" data-k="${k}" type="number" inputmode="decimal" step="${step}" min="${min}" max="${max}" value="${get(k)??''}"${ph?` placeholder="${esc(ph)}"`:''}><em>${unit}</em></label>${hint?`<p class="hint">${hint}</p>`:''}`;
+const sel=(k,label,opts)=>`<label class="fld"><span>${label}</span><select id="s-${k.replace(/\./g,'-')}" data-k="${k}">${opts.map(([v,l])=>`<option value="${esc(JSON.stringify(v))}" ${JSON.stringify(get(k))===JSON.stringify(v)?'selected':''}>${l}</option>`).join('')}</select></label>`;
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);return}catch(e){}
+ const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?msg:'コピーできませんでした')}
+
+/* ---------- 1 お財布タイプ診断 ---------- */
+function axisScore(ans,ax){const ix=Q.map((q,i)=>q.ax===ax?i:-1).filter(i=>i>=0);return ix.reduce((s,i)=>s+(2-(ans[i]??1))/2,0)/ix.length}
+function typeOf(ans){const k=axisScore(ans,'k'),s=axisScore(ans,'s');return k>=.5?(s>=.5?'risu':'iruka'):(s>=.5?'kame':'neko')}
+function diag(){
+ const h=S.d.h,w=S.d.w;
+ const oh=axisScore(h,'o'),ow=axisScore(w,'o'),oa=(oh+ow)/2;
+ let st=oa>=.67?'gattai':oa<=.33?'dokuritsu':'kyotsu',why='';
+ if(Math.abs(oh-ow)>=.5){st='kyotsu';why='オープン度に差があるので、共有する部分と自由な部分を分けやすいスタイルがおすすめ。'}
+ const diffs=Q.map((q,i)=>Math.abs(h[i]-w[i]));
+ const zure=Math.round(diffs.reduce((a,b)=>a+b,0)/(2*Q.length)*100);
+ const max=Math.max(...diffs);
+ const top=max>0?Q.map((q,i)=>({q,i,d:diffs[i]})).filter(x=>x.d===max):[];
+ return {th:typeOf(h),tw:typeOf(w),st,why,zure,top,max};
+}
+function renderDiagForm(){
+ const d=S.d,cur=d[d.who],cnt=a=>a.filter(x=>x!==null).length;
+ if(d.show&&!d.h.includes(null)&&!d.w.includes(null)){document.getElementById('d-form').innerHTML=`<div class="who"><b>ふたりとも答えました</b>
+ <div class="row" style="margin-left:auto"><button class="btn sub" type="button" data-act="edit-d" data-p="h">夫の答えを直す</button><button class="btn sub" type="button" data-act="edit-d" data-p="w">妻の答えを直す</button><button class="btn sub" type="button" data-act="reset-d">最初からやり直す</button></div></div>`;return}
+ document.getElementById('d-form').innerHTML=`
+ <div class="who"><b>いま答える人</b>${seg('d.who',[['h','夫'],['w','妻']],d.who,'big')}
+ <div class="prog"><span>夫 ${cnt(d.h)}/8</span><span>妻 ${cnt(d.w)}/8</span></div></div>
+ <div class="qs">${Q.map((q,i)=>`<div class="q"><p><small>Q${i+1}</small>${q.q}</p>${seg(`d.${d.who}.${i}`,q.a.map((a,j)=>[j,a]),cur[i])}</div>`).join('')}</div>
+ <div class="row" style="margin-top:18px">
+ ${d.who==='h'?`<button class="btn sub" data-act="next-w" type="button">妻の番へ ▶</button>`:''}
+ <button class="btn pink" data-act="show-d" type="button" ${cnt(d.h)<8||cnt(d.w)<8?'disabled':''}>結果を見る</button>
+ <button class="btn sub" data-act="reset-d" type="button">答えをリセット</button>
+ <span class="hint">${cnt(d.h)<8||cnt(d.w)<8?'ふたりとも8問答えると、結果が見られます':'ふたりとも答えました！'}</span></div>`;
+}
+function axisBars(ans){return `<div class="axis">${Object.keys(AX).map(a=>`<div><span>${AX[a]}</span><i><b style="width:${Math.round(axisScore(ans,a)*100)}%"></b></i></div>`).join('')}</div>`}
+function renderDiagOut(){
+ const box=document.getElementById('d-out');
+ if(!S.d.show||S.d.h.includes(null)||S.d.w.includes(null)){box.innerHTML=whisperBox();return}
+ const r=diag(),c=r.zure<=20?'ほぼ双子！お金の感覚がよく似ています。':r.zure<50?'ちょうどいい凸凹。おたがいの得意を活かせる組み合わせ。':'話し合いがいアリ！ちがいを知れたのが今日の収穫です。';
+ const P=(who,t)=>`<div class="ptype" style="background:${TYPES[t].bg}"><p class="who2">${who}は…</p><p class="tn">${TYPES[t].n}</p><p class="ts">${TYPES[t].s}</p><p>${TYPES[t].d}</p>${axisBars(S.d[who==='夫'?'h':'w'])}</div>`;
+ box.innerHTML=`<div class="resgrid">${P('夫',r.th)}${P('妻',r.tw)}
+ <div class="zure"><p style="font-weight:700">ふたりのズレ度</p><p class="big">${r.zure}<span style="font-size:36px">%</span></p><p style="font-weight:700">${c}</p>
+ ${r.top.length?`<p style="margin-top:10px;font-weight:700">${r.max===2?'真逆だった質問':'いちばんズレた質問'}</p><ul class="zlist">${r.top.map(x=>`<li>${x.q.q}${S.d.reveal?`<br>夫「${x.q.a[S.d.h[x.i]]}」／妻「${x.q.a[S.d.w[x.i]]}」`:''}</li>`).join('')}</ul>
+ <button class="btn sub" type="button" data-act="reveal-d" style="margin-top:10px;min-height:40px;font-size:15px">${S.d.reveal?'答えをかくす':'ふたりの答えを見せる'}</button>`:''}</div></div>
+ <div class="card" style="margin-top:18px;background:var(--lav)"><p style="font-weight:700">ふたりにおすすめのお財布スタイル</p><p class="big" style="font-size:34px;margin:4px 0">${STYLES[r.st].n}</p><p>${STYLES[r.st].d}${r.why?' '+r.why:''}</p>
+ <div class="row" style="margin-top:12px"><button class="btn sub" data-act="copy-d" type="button">結果をコピー</button><span class="hint">「ふたりのお金ノート」のルールブックに書きこむときに</span></div></div>
+ ${whisperBox()}`;
+}
+function whisperBox(){return `<div class="whisper"><div style="flex:1 1 320px"><h2>耳打ちタイム</h2><p>おたがいの去年の年収（額面）を耳打ちして、足して2で割った「平均」だけを講師へ。言いたくなければパスOK。「だいたいこのくらい」でも大丈夫です。</p></div>
+ ${num('f.inc','ふたりの平均年収','万円',10,0,5000,'','例：450')}
+ <a class="btn" href="#future">未来の貯金へ ▶</a></div>`}
+
+/* ---------- 2 結婚式・新婚旅行 ---------- */
+function wedCalc(w){
+ const reg=w.area==='osaka'?9.7/8.6:w.area==='tokyo'?9.1/8.6:1;
+ let total=0,gifts=0;
+ if(w.style==='hiroen'||w.style==='small'){total=(130.8+4.1*w.guests)*reg;gifts=w.guests*w.giftPer}
+ else if(w.style==='kyoshiki')total=70;
+ else if(w.style==='photo')total=18.3;
+ if(w.costMan>0)total=w.costMan;
+ const trip=w.trip==='none'?0:Math.max(0,w.tripAmt);
+ const net=total-gifts-w.help;
+ const wedSelf=Math.max(0,net),tripSelf=Math.max(0,trip-Math.max(0,-net));
+ return {total,gifts,trip,help:w.help,wedSelf,tripSelf,self:wedSelf+tripSelf};
+}
+function renderWedForm(){
+ const w=S.w,g=w.style==='hiroen'||w.style==='small';
+ document.getElementById('w-form').innerHTML=`
+ <h2>結婚式</h2>
+ <h3>エリア</h3>${seg('w.area',[['osaka','大阪（関西）'],['tokyo','東京近郊（首都圏）']],w.area)}
+ <h3>スタイル</h3>${seg('w.style',WSTYLE,w.style)}
+ ${g?num('w.guests','招待する人数','人',1,w.style==='small'?2:20,w.style==='small'?29:150,w.style==='small'?'少人数は30人未満で入れてください。':'平均は52人（ゼクシィ結婚トレンド調査2024）。',w.style==='small'?'例：15':'例：52'):''}
+ ${sel('w.wedIn','いつ？',yearOpts(S.f,0,6))}
+ <h2 style="margin-top:22px">新婚旅行</h2>
+ <h3>行き先</h3>${seg('w.trip',Object.entries(TRIP).map(([k,v])=>[k,v[0]]),w.trip)}
+ ${w.trip&&w.trip!=='none'?num('w.tripAmt','旅行の金額（ふたり分）','万円',1,0,1000,w.trip==='near'?'近場は統計がないため、仮に10万円にしています。その場で変えてOK。':''):''}
+ ${w.trip&&w.trip!=='none'?sel('w.tripLag','いつ行く？',[[0,'式と同じ年'],[1,'式の1年後（記念日など）'],[2,'式の2年後'],[3,'式の3年後']]):''}
+ <h2 style="margin-top:22px">親からの援助</h2>
+ ${num('w.help','両家からの援助（合計）','万円',10,0,3000,'','例：0')}
+ <div class="row"><button class="btn sub" data-act="help-avg" type="button">平均を入れる（${w.area==='osaka'?'関西 181.9':w.area==='tokyo'?'首都圏 191.5':'全国 183.5'}万円）</button><button class="btn sub" data-act="help-0" type="button">0にする</button></div>
+ <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">くわしい設定</summary>
+ ${num('w.giftPer','ご祝儀（1人あたり）','万円',0.1,0,20)}
+ ${num('w.costMan','式の総額を直接入れる（0で自動）','万円',10,0,2000)}
+ <p class="hint">披露宴・少人数の総額は、ゼクシィ結婚トレンド調査2024の人数別の費用から推計し、エリアの差をかけています。挙式だけは約70万円、写真だけは18.3万円です。</p></details>`;
+}
+function renderWedOut(){
+ const needG=(S.w.style==='hiroen'||S.w.style==='small')&&S.w.guests==null;
+ if(S.w.style==null||needG){document.getElementById('w-out').innerHTML=`
+ <div class="selfcard"><p style="font-weight:700">ふたりの自己負担（式＋旅行）</p><p class="big">—</p><p style="font-weight:700;margin-top:8px">${needG?'招待する人数を入れると、自己負担が出ます。':'結婚式のスタイルを選ぶと、自己負担が出ます。'}</p></div>
+ <div class="row"><a class="btn" href="#future">未来の貯金へ ▶</a></div>
+ <p class="src">出典：リクルート「ゼクシィ結婚トレンド調査2024」（総額・人数・ご祝儀・新婚旅行・援助）。</p>`;return}
+ const r=wedCalc(cw(S.w)),T=Math.max(1,r.total+r.trip);
+ const a=Math.min(r.gifts,r.total+r.trip),b=Math.min(r.help,Math.max(0,r.total+r.trip-a)),c=r.self;
+ const lt=loanTerms(cf(S.f)),m=r.self>0?Math.round(pay(r.self,lt.rate,lt.term*12)*10000):0;
+ document.getElementById('w-out').innerHTML=`
+ <div class="selfcard"><p style="font-weight:700">ふたりの自己負担（式＋旅行）</p><p class="big">${man(r.self)}</p>
+ <div class="stackbar">${a>0?`<div style="width:${a/T*100}%;background:var(--mintd)">ご祝儀</div>`:''}${b>0?`<div style="width:${b/T*100}%;background:var(--skyd)">援助</div>`:''}${c>0?`<div style="width:${c/T*100}%;background:var(--pinkd)">自己負担</div>`:''}</div>
+ <div class="legend"><span><i style="background:var(--mintd)"></i>ご祝儀</span><span><i style="background:var(--skyd)"></i>親からの援助</span><span><i style="background:var(--pinkd)"></i>ふたりの自己負担</span></div></div>
+ <div class="card"><div class="kv">
+ <span>結婚式の総額</span><b>${man(r.total)}</b>
+ <span>ご祝儀の見込み</span><b>${r.gifts>0?'−':''}${man(r.gifts)}</b>
+ <span>新婚旅行</span><b>${man(r.trip)}</b>
+ <span>親からの援助</span><b>${r.help>0?'−':''}${man(r.help)}</b>
+ <span style="font-weight:900">自己負担</span><b style="color:var(--ac)">${man(r.self)}</b></div></div>
+ <div class="card" style="background:var(--lav)"><p style="font-weight:900">家の頭金に置きかえると…</p>
+ <p>この ${man(r.self)} の分だけローンが増えると、毎月の返済は <b class="big" style="font-size:26px">+${yen(m)}</b>、利息こみの総額は <b>+${man(m*lt.term*12/10000)}</b>（${lt.kind}${fr(lt.rate)}%・${lt.term}年の場合）。</p></div>
+ <p class="note">この結果は「未来の貯金」タブに自動で入ります。</p>
+ <div class="row"><button class="btn sub" data-act="copy-w" type="button">結果をコピー</button><a class="btn" href="#future">未来の貯金へ ▶</a></div>
+ <p class="src">出典：リクルート「ゼクシィ結婚トレンド調査2024」（総額・人数・ご祝儀・新婚旅行・援助）。ご祝儀は1人あたりの平均で、実際は顔ぶれで変わります。</p>`;
+}
+
+/* ---------- 3 未来の貯金：計算 ---------- */
+function cv(a){if(a<=27)return 279.4+(a-27)*(312.3-279.4)/5;for(let i=1;i<CURVE.length;i++){const[a1,v1]=CURVE[i-1],[a2,v2]=CURVE[i];if(a<=a2)return v1+(v2-v1)*(a-a1)/(a2-a1)}return 285.3}
+function pay(L,r,n){const i=r/1200;return L<=0?0:i?L*i/(1-Math.pow(1+i,-n)):L/n}
+function prog(x){const B=[[195,.05,0],[330,.1,9.75],[695,.2,42.75],[900,.23,63.6],[1800,.33,153.6],[4000,.4,279.6],[1e9,.45,479.6]];for(const[u,r,d]of B)if(x<=u)return Math.max(0,x*r-d)}
+function tax(g,ded=0){
+ if(g<=0)return{si:0,it:0,rt:0,net:0};
+ const si=g<106?0:g*.15;
+ const kk=g<=190?65:g<=360?g*.3+8:g<=660?g*.2+44:g<=850?g*.1+110:195;
+ const inc=Math.max(0,g-kk);
+ const kiso=inc<=132?95:inc<=336?88:inc<=489?68:inc<=655?63:58;
+ const it=prog(Math.max(0,inc-si-ded-kiso))*1.021;
+ const rt=inc>45?Math.max(0,inc-si-ded-43)*.1+.5:0;
+ return{si,it,rt,net:g-si-it-rt};
+}
+function school(a,p){
+ let c=0;
+ if(a>=6&&a<=11)c=p==='priv'?174.2:36.7;
+ else if(a>=12&&a<=14)c=p==='priv'?156:54.2;
+ else if(a>=15&&a<=17)c=p==='pub'?59.7:117.9;
+ else if(a===18)c=p==='pub'?81.8:150.8;
+ else if(a>=19&&a<=21)c=p==='pub'?53.6:113.1;
+ return c;
+}
+function houseOf(f){const area=f.move?'tokyo':'osaka';return HOUSES[area].find(h=>h[0]===f.htype)||HOUSES[area][0]}
+/* 毎年のお金の出入り（相場に左右されない部分） */
+function plan(f,W){
+ const ao0=olderAge(f),N=Math.max(0,END_AGE-ao0),rows=[];
+ const kids=[];for(let i=0;i<f.kids;i++)kids.push(f.k1+i*f.gap);
+ const a0={h:f.sa,w:f.wa},base=(p,age)=>f.inc*cv(age)/cv(a0[p]);
+ const wr=wedCalc(W),wedT=W.wedIn,tripT=wedT+W.tripLag;
+ const moveT=f.move?f.moveIn:999;
+ const hs=houseOf(f),lt=loanTerms(f),buyT=f.buy?lt.bt:999,isNew=hs[4]==='new',fee0=f.price*(isNew?.05:.08);
+ let bal=0,mpay=0,rate=0,monthsLeft=0,loan=0,limit=0,house=null;
+ const gsum={h:0,w:0};for(const p of['h','w'])for(let a=22;a<a0[p];a++)gsum[p]+=base(p,a);
+ for(let t=0;t<=N;t++){
+  const age={h:f.sa+t,w:f.wa+t},ao=Math.max(age.h,age.w),ev=[],taxes={},idC={h:0,w:0},idPay={h:false,w:false};
+  let income=0,expense=0,lump=0;
+  /* 働き方と収入 */
+  for(const p of['h','w']){
+   const a=age[p],full=base(p,a);let k='full',g2=0,ben=0,bonus=false;
+   if(a>=f.retire)k='ret';
+   else if(p!==f.carer){if(kids.includes(t)&&f.pLeave!=='none')k='pleave'}
+   else if(kids.length&&t>=kids[0]){
+    const W2=f.work,last=kids[kids.length-1];
+    if(W2==='e')k='home';
+    else if(W2==='d')k=t-last>=6?'part':'home';
+    else if(kids.includes(t))k=(W2==='c'&&t>=kids[0]+3)?'home':'leave';
+    else if(W2==='c'&&t>=kids[0]+3)k='part';
+    else if((W2==='a'||W2==='c')&&kids.some(b=>t-b>=1&&t-b<=2)){k='short';bonus=kids.some(b=>t-b===1)}
+   }
+   const d=full/14/30,dc=Math.min(d,1.654);
+   if(k==='full')g2=full;
+   else if(k==='short'){g2=full*.8;if(bonus)ben=g2*.1}
+   else if(k==='part')g2=f.partInc;
+   else if(k==='leave'){const top=f.pLeave!=='none'?.8:.67;ben=98*d*2/3+28*top*dc+152*.67*dc+129*.5*dc}
+   else if(k==='pleave'){const days={year:365,half:182,month:30}[f.pLeave]||30;ben=Math.min(28,days)*.8*dc+Math.min(Math.max(0,days-28),152)*.67*dc+Math.max(0,days-180)*.5*dc;g2=full*(365-days)/365}
+   if(a<65)gsum[p]+=g2;
+   const ide=a<f.retire?f.ideco*12:0;idC[p]=ide;
+   const tx=tax(g2,ide);
+   income+=tx.net+ben;
+   if(a===f.retire&&p==='h'&&f.taikin>0){income+=f.taikin;ev.push('退職金')}
+   if(a>=65){const pen=(f.pension>0?f.pension*6:84.7+gsum[p]*.005481)*(f.penRate||1);income+=pen}
+   if(ide>0)expense+=.2232;
+   if(a===f.retire&&f.ideco>0){idPay[p]=true;ev.push((p==='h'?'夫':'妻')+'のiDeCo受取')}
+   taxes[p]=tx;
+  }
+  /* 子ども */
+  const kidC=kids.map(()=>0),kidU=kids.map(()=>0);
+  kids.forEach((b,i)=>{const a=t-b;if(a<0)return;
+   if(a===0){expense+=f.birthCost;ev.push(`第${i+1}子`)}
+   if(a<=18)expense+=f.kidBase;
+   const sc=school(a,f.path)+(a>=18&&a<=21?f.univLive:0);expense+=sc;
+   if(a>=18&&a<=21)kidU[i]=sc;
+   if(a<=18)income+=(i>=2?36:a<=2?18:12)*(a===18?.5:1);
+   if(a<=17)kidC[i]=Math.min(60,f.knisa*12);
+  });
+  /* 結婚式・旅行・引っ越し */
+  if(t===wedT&&W.style!=='none'){expense+=wr.wedSelf;ev.push('結婚式')}
+  if(t===tripT&&W.trip!=='none'){expense+=wr.tripSelf;ev.push('新婚旅行')}
+  if(t===moveT){expense+=f.moveCost;ev.push('引っ越し')}
+  /* 生活費（定年前は年代ごと、定年後は質素・平均・ゆとり） */
+  const lvM=lvAt(f,ao);expense+=lvM*12;
+  /* 住まい */
+  let hx=0;
+  if(t<buyT){hx=(t<moveT?f.rent:f.rent2)*12;expense+=hx}
+  else{
+   if(t===buyT){
+    const price=f.price;
+    loan=Math.max(0,price-f.down-f.hhelp);bal=loan;rate=lt.rate;monthsLeft=lt.term*12;mpay=pay(loan,rate,monthsLeft);
+    lump=f.down+fee0;
+    const young=Math.min(age.h,age.w)<40||kids.some(b=>b<=t&&t-b<19);
+    limit=isNew?(young?5000:4500):3000;
+    house={t,price,isNew,mansion:hs[3]==='m',loan,mpay,fee:fee0,name:hs[1],term:lt.term,max:lt.max,capped:lt.capped,kind:lt.kind,rate0:lt.rate,rate2:0,ageAt:age.h,payT:t+lt.term,paidSum:0};
+    ev.push(`家を買う（${lt.kind}${fr(lt.rate)}%・${lt.term}年）`);
+   }
+   if(f.rtype==='var'&&f.rateUp>0&&t===buyT+5&&monthsLeft>0){rate+=f.rateUp;mpay=pay(bal,rate,monthsLeft);house.mpay2=mpay;house.rate2=rate;ev.push(`金利+${f.rateUp}%`)}
+   let paid=0;for(let m=0;m<12&&monthsLeft>0;m++){const it=bal*rate/1200,pr=Math.min(bal,mpay-it);bal-=pr;paid+=it+pr;monthsLeft--}
+   house.paidSum+=paid;if(t===house.payT)ev.push('ローン完済');
+   hx=paid+(house.mansion?f.kanri:f.kodate)*12+house.price*.004;expense+=hx;
+   if(t-buyT<(house.isNew?13:10)){const tH=taxes.h,tW=taxes.w;const cap=tH.it+tW.it+Math.min(tH.rt+tW.rt,9.75);income+=Math.min(.007*Math.min(bal,limit),cap)}
+  }
+  if(age.h===f.retire)ev.push('夫の定年・年金');
+  if(age.w===f.retire)ev.push('妻の定年・年金');
+  /* 手元に残す預金＝時期ごとの金額＋使う予定のお金 */
+  const reserve=keepAt(f,t,kids,ao)+(f.buy&&t<buyT?f.down+fee0:0)+(t<wedT&&W.style!=='none'?wr.wedSelf:0)+(t<tripT&&W.trip!=='none'?wr.tripSelf:0);
+  rows.push({t,ah:age.h,aw:age.w,ao,ret:ao>=f.retire,inc:income,exp:expense,bal:income-expense,lump,nisaC:ao<f.retire?f.nisa*12:0,idC,idPay,kidC,kidU,reserve,ev});
+ }
+ let burden=null;
+ if(house){
+  const fh=tax(base('h',f.sa+house.t)).net+tax(base('w',f.wa+house.t)).net,gross=base('h',f.sa+house.t)+base('w',f.wa+house.t);
+  const ratio=house.mpay*12/fh,mult=house.price/gross,avg=f.move?7.1:6.7;
+  const lv=ratio<=.2?0:ratio<=.25?1:2;
+  const unpaid=bal>0.5?bal:0;
+  burden={ratio,mult,avg,lv,label:['よゆう','ギリギリ','きびしい'][lv],monthly:house.mpay,total:house.mpay+((house.mansion?f.kanri:f.kodate)+house.price*.004/12),house,
+   term:house.term,max:house.max,capped:house.capped,kind:house.kind,rate0:house.rate0,rate2:house.rate2,buyAge:house.ageAt,payAge:house.ageAt+house.term,interest:house.paidSum-(house.loan-bal),unpaid};
+ }
+ let loanBand=null;
+ if(house&&house.loan>0){const to=Math.min(house.payT-1,N);loanBand={from:house.t,to,label:`ローン返済中：夫${f.sa+house.t}〜${f.sa+house.payT-1}歳（${house.kind}${fr(house.rate0)}%${house.rate2?'→'+fr(house.rate2)+'%':''}・${house.term}年）`}}
+ return {N,rows,kids,wr,burden,loanBand,buyT};
+}
+
+/* 投資の動き（相場の値動き rets を受けて、1年ずつ） */
+function engine(P,f,rets,rec){
+ const n=P.N+1,K=P.kids.length;
+ let cash=f.cash,nisa=f.nisa0,basis=f.nisa0,tx=0,idh=0,idw=0,given=0,broke=-1,shortBuy=false;
+ const kn=new Array(K).fill(0),kb=new Array(K).fill(0),room=new Array(K).fill(0),tots=new Float64Array(n),out=rec?[]:null;
+ for(let t=0;t<n;t++){
+  const y=P.rows[t],g=1+rets[t],gm=1+(g-1)/2,ev=rec?y.ev.slice():null;
+  cash+=y.inc-y.exp;
+  if(y.lump>0){if(cash<y.lump)shortBuy=true;cash-=y.lump}
+  /* iDeCo：定年まで積み立て、定年の年に一時金で受け取り */
+  idh=idh*g+y.idC.h*gm;idw=idw*g+y.idC.w*gm;cash-=y.idC.h+y.idC.w;
+  if(y.idPay.h){cash+=idh;idh=0}
+  if(y.idPay.w){cash+=idw;idw=0}
+  /* NISAの毎月の積立（ふたりで年720万円・生涯3,600万円まで。こえた分は特定口座） */
+  const cN=Math.min(y.nisaC,720,Math.max(0,3600-basis)),over=y.nisaC-cN;
+  basis+=cN;nisa=nisa*g+cN*gm;tx=tx*(g>1?1+(g-1)*.8:g)+over*gm;cash-=y.nisaC;
+  /* こどもNISA（0〜17歳、年60万円・合計600万円まで。18〜21歳の大学の費用にあて、22歳で子どもへ） */
+  for(let i=0;i<K;i++){
+   const a=t-P.kids[i];kn[i]*=g;room[i]=0;if(a<0)continue;
+   if(a<=17){const c=Math.min(y.kidC[i],60,Math.max(0,600-kb[i]));kn[i]+=c*gm;kb[i]+=c;cash-=c;room[i]=Math.max(0,Math.min(60-c,600-kb[i]))}
+   if(y.kidU[i]>0&&kn[i]>0){const p=Math.min(kn[i],y.kidU[i]);kn[i]-=p;cash+=p}
+   if(a===22&&kn[i]>0){given+=kn[i];kn[i]=0;if(rec)ev.push('こどもNISAを子どもへ')}
+  }
+  /* 手元に残す預金をこえた分 → NISA → こどもNISA → 特定口座。下回ったら 特定口座 → NISA から取り崩し */
+  const res=y.reserve;
+  if(cash>res){
+   let ex=cash-res;
+   const n1=Math.min(ex,Math.max(0,720-cN),Math.max(0,3600-basis));nisa+=n1;basis+=n1;ex-=n1;
+   for(let i=0;i<K&&ex>0;i++){if(room[i]>0){const k=Math.min(ex,room[i]);kn[i]+=k;kb[i]+=k;ex-=k}}
+   tx+=ex;cash=res;
+  }else{
+   /* 定年後は残す預金まで、働いている間は預金がマイナスになったときだけ取り崩す */
+   const goal=y.ret?res:0;
+   if(cash<goal){let need=goal-cash;const x=Math.min(tx,need);tx-=x;need-=x;
+    const z=Math.min(nisa,need);if(nisa>0)basis*=1-z/nisa;nisa-=z;need-=z;cash=goal-need}
+  }
+  if(cash<-0.5&&broke<0)broke=t;
+  let knT=0;for(let i=0;i<K;i++)knT+=kn[i];
+  const tot=cash+nisa+tx+idh+idw+knT;tots[t]=tot;
+  if(rec)out.push({t,ah:y.ah,aw:y.aw,ao:y.ao,inc:y.inc,exp:y.exp,bal:y.bal,cash,nisaV:nisa,taxV:tx,inv:nisa+tx,ide:idh+idw,kn:knT,tot,ev,short:cash<-0.5});
+ }
+ return {tots,broke,given,rows:out,shortBuy};
+}
+
+/* 乱数（毎回同じ並び） */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let ZB=null;
+function zbuf(n){
+ if(ZB&&ZB.n>=n)return ZB;
+ const m=Math.max(n,64),a=new Float64Array(NPATH*m),r=rng(20261219);
+ for(let i=0;i<a.length;i+=2){const u1=1-r(),u2=r(),q=Math.sqrt(-2*Math.log(u1));a[i]=q*Math.cos(2*Math.PI*u2);if(i+1<a.length)a[i+1]=q*Math.sin(2*Math.PI*u2)}
+ ZB={a,n:m};return ZB;
+}
+/* 想定リターンどおりの1本 ＋ 5,000通り（モンテカルロ法） */
+function simulate(f,W){
+ const P=plan(f,W),n=P.N+1;
+ const mu=f.idx==null?0:(f.idx==='sp'?(f.bull?f.rSpB:f.rSp):(f.bull?f.rAcB:f.rAc))/100;
+ const sg=f.idx==null?0:(f.idx==='sp'?f.riskSp:f.riskAc)/100;
+ const det=engine(P,f,new Float64Array(n).fill(mu),true);
+ const pct={p5:[],p30:[],p50:[],p70:[],p95:[]};let prob=det.broke>=0?1:0;
+ if(sg>0){
+  const Z=zbuf(n),M=new Float64Array(NPATH*n),rets=new Float64Array(n);let cnt=0;
+  for(let k=0;k<NPATH;k++){const off=k*Z.n;for(let t=0;t<n;t++)rets[t]=Math.max(-.95,mu+sg*Z.a[off+t]);
+   const o=engine(P,f,rets,false);if(o.broke>=0)cnt++;M.set(o.tots,k*n)}
+  const col=new Float64Array(NPATH);
+  for(let t=0;t<n;t++){for(let k=0;k<NPATH;k++)col[k]=M[k*n+t];col.sort();const q=p=>col[Math.min(NPATH-1,Math.floor(p*NPATH))];
+   pct.p5.push(q(.05));pct.p30.push(q(.30));pct.p50.push(q(.50));pct.p70.push(q(.70));pct.p95.push(q(.95))}
+  prob=cnt/NPATH;
+ }else{const s=Array.from(det.tots);pct.p5=s;pct.p30=s;pct.p50=s;pct.p70=s;pct.p95=s}
+ return {P,rows:det.rows,given:det.given,brokeDet:det.broke,shortBuy:det.shortBuy,burden:P.burden,loanBand:P.loanBand,kids:P.kids,wr:P.wr,pct,prob,mu,sg,mc:sg>0};
+}
+
+/* ---------- 3 未来の貯金：画面 ---------- */
+function capText(b,cap){return `夫${b.buyAge}歳で買うと最長${b.max}年。${b.term}年で計算しています（多くの銀行は、返し終わるときに${cap}歳未満が条件）。`}
+function loanNote(f){
+ const lt=loanTerms(f),up=lt.term>35?`35年をこえるので、金利に${fr(f.addRate)}%上乗せ（${lt.kind} ${fr(lt.rate)}%）。`:'';
+ if(!lt.known)return `<p class="hint">年齢を入れると、完済の年齢が出ます。${up}</p>`;
+ let s=`<p class="hint">夫${lt.buyAge}歳から${lt.term}年で返し、<b>夫${lt.payAge}歳で完済</b>。${up}</p>`;
+ if(lt.capped)s+=`<p class="note" style="margin-top:6px">${capText(lt,f.ageCap)}</p>`;
+ return s;
+}
+function nowMonthly(f){if(!hasAge(f))return null;const c=cf(f),ao=olderAge(f);if(ao>=c.retire)return null;const m=lvAt(c,ao)+(c.rent||0);return m>0?m:null}
+function renderFutForm(){
+ const f=S.f,area=f.move?'tokyo':'osaka',known=hasAge(f);
+ const ao=known?olderAge(f):null,i0=known?decIdx(ao):0,showDec=known&&ao>=f.retire?[]:[0,1,2,3].filter(i=>i>=i0);
+ const mon=nowMonthly(f),olm=oldLv(f),ow=known?olderWho(f):null;
+ const retLab=known?(ow==='ふたり'?`ふたりが${f.retire}歳から`:`${ow}${f.retire}歳から`):`年上のほうが${f.retire}歳から`;
+ const mo=(v,m)=>m&&v!=null&&m>0?`約${(v/m).toFixed(1)}か月分`:'';
+ document.getElementById('f-form').innerHTML=`
+ <div class="card" style="background:var(--pink)"><h2>ふたりの年齢と、収入・貯金</h2>
+ ${num('f.sa','夫の年齢','歳',1,18,70,'','例：29')}
+ ${num('f.wa','妻の年齢','歳',1,18,70,'年上のほうが'+END_AGE+'歳になる年まで計算します。','例：27')}
+ ${num('f.inc','ふたりの平均年収（額面）','万円',10,0,5000,'ふたりとも同じ年収として計算します。年齢ごとの伸びは厚生労働省の賃金統計から。','例：450')}
+ ${num('f.cash','今の預金（ふたり合計）','万円',10,0,99999,'','例：300')}
+ ${num('f.nisa0','今のNISAの残高（ふたり合計）','万円',10,0,99999,'','例：50')}
+ ${num('f.rent','今の家賃','万円/月',0.5,0,100,'','例：12')}</div>
+
+ <div class="card" style="background:var(--butter)"><h2>毎月の生活費（夫婦2人分）</h2>
+ <p class="hint">家賃・子どもの費用・学費はシミュレーターが別に足すので、ここには夫婦2人の分だけを入れます。年代は年上のほうの年齢で切りかわり、空欄の年代は、ひとつ前の年代と同じ金額で計算します。</p>
+ ${showDec.length?`<h3>定年まで</h3><div class="lvgrid">${showDec.map((i,j)=>`<label class="lvl" for="i-f-lv-${i}">${LV_LAB[i][0]}${LV_LAB[i][1]?`<small>${LV_LAB[i][1]}</small>`:''}</label><input id="i-f-lv-${i}" data-k="f.lv.${i}" type="number" inputmode="decimal" step="0.5" min="0" max="200" value="${f.lv[i]??''}" placeholder="${j?'前と同じ':'例：'+LV_AVG[i]}"><em>万円/月</em><small class="avg">平均 ${LV_AVG[i].toFixed(1)}万円</small>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn sub" type="button" data-act="lv-avg">平均を入れてみる</button></div>`:''}
+ <h3>定年後（${retLab}）</h3>
+ ${seg('f.oldLvl',[['shiso',`質素<small class="sv">月${fr(f.oldShiso)}万円</small>`],['avg',`平均<small class="sv">月${fr(f.oldAvg)}万円</small>`],['yutori',`ゆとり<small class="sv">月${fr(f.oldYutori)}万円</small>`]],f.oldLvl,'lvsel')}
+ <p class="hint">収入で足りない分は、特定口座 → NISA の順で取り崩します。</p>
+ <p class="src" style="margin-top:10px">定年までの平均：総務省「全国家計構造調査」（2024年）の夫婦のみ・働いている世帯から住居費をのぞいた額。定年後：質素は「夫婦2人の老後の最低日常生活費」23.9万円、ゆとりは「ゆとりある老後生活費」39.1万円（生命保険文化センター「生活保障に関する調査」2025年度）、平均は65歳以上の夫婦のみ・仕事をしていない世帯の実際の生活費26.4万円（総務省「家計調査」2025年）から、それぞれ住居費1.8万円をのぞいた額。</p></div>
+
+ <div class="card" style="background:var(--mint)"><h2>子どもと働き方</h2>
+ <h3>子どもの人数</h3>${seg('f.kids',[[0,'0人'],[1,'1人'],[2,'2人'],[3,'3人']],f.kids)}
+ ${f.kids>0?sel('f.k1','1人目が生まれるのは',yearOpts(f,0,12)):''}
+ ${f.kids>1?sel('f.gap','次の子までの間かく',[[2,'2年'],[3,'3年'],[4,'4年'],[5,'5年']]):''}
+ ${f.kids>0?`<h3>進路</h3>${seg('f.path',[['pub','公立中心'],['part','一部私立'],['priv','私立中心']],f.path)}<p class="hint">${{pub:'大学は国公立',part:'高校と大学が私立',priv:'小学校から大学まで私立'}[f.path]}</p>`:''}
+ ${f.kids>0?`<h3>育休・時短をとる人</h3>${seg('f.carer',[['w','妻'],['h','夫']],f.carer)}
+ ${sel('f.work','働き方',WORK)}
+ <h3>${f.carer==='w'?'夫':'妻'}の育休（生まれてすぐ）</h3>${seg('f.pLeave',[['year','1年'],['half','半年'],['month','1か月'],['none','なし']],f.pLeave)}`:''}</div>
+
+ <div class="card" style="background:var(--sky)"><h2>住まい</h2>
+ <h3>引っ越し</h3>${seg('f.move',[[false,'なし'],[true,'東京近郊へ']],f.move)}
+ ${f.move?sel('f.moveIn','引っ越す時期',yearOpts(f,1,15))+num('f.rent2','引っ越し後の家賃','万円/月',0.5,0,100):''}
+ <h3>家を買う？</h3>${seg('f.buy',[[false,'買わない'],[true,'買う']],f.buy)}
+ ${f.buy?`${f.move?'<p class="note" style="margin:8px 0">住む場所が決まってから買う方が身軽。購入は引っ越しのあとから選べます。</p>':''}
+ ${sel('f.buyIn','買う時期',yearOpts(f,f.move?f.moveIn:0,20))}
+ ${sel('f.htype',`家のタイプ（${area==='osaka'?'大阪':'東京近郊'}）`,HOUSES[area].map(h=>[h[0],`${h[1]}　約${h[2].toLocaleString()}万円`]))}
+ ${num('f.price','価格','万円',10,0,30000)}
+ ${num('f.down','頭金（自分たちの貯金から）','万円',10,0,30000,'','例：500')}
+ ${num('f.hhelp','親からの援助（住宅資金）','万円',10,0,30000,'省エネなどの住宅なら1,000万円まで非課税の制度あり（2026年12月末まで。延長を要望中）。','例：0')}
+ <h3>金利</h3>${seg('f.rtype',[['var',`変動 ${f.rvar}%`],['fix',`固定 ${f.rfix}%`]],f.rtype)}
+ <h3>返済の年数</h3>${seg('f.term',[[35,'35年'],[50,'50年']],f.term)}
+ ${loanNote(cf(f))}
+ <p class="hint">購入時の諸費用（新築5%・中古8%）、管理費・修繕、固定資産税、住宅ローン控除（簡易）も入れています。完済後も、管理費・修繕と固定資産税はかかり続けます。</p>`:''}</div>
+
+ <div class="card" style="background:var(--lav)"><h2>投資</h2>
+ ${num('f.nisa','NISAの積立（ふたり合計）','万円/月',0.5,0,30,'定年まで毎月積み立てます。','例：3')}
+ <h3>中身</h3>${seg('f.idx',[['sp','S&amp;P500'],['ac','オールカントリー']],f.idx,f.idx==null?'glow':'')}
+ ${f.idx==null?'<p class="pick">選んでね（選ぶまでは、投資が増えない計算です）</p>':''}
+ <h3>増え方の想定</h3>${seg('f.bull',[[false,f.idx?`控えめ（年${f.idx==='sp'?f.rSp:f.rAc}%）`:'控えめ'],[true,f.idx?`強気（年${f.idx==='sp'?f.rSpB:f.rAcB}%）`:'強気']],f.bull)}
+ ${f.idx?`<p class="hint">毎年の値動きは、この利回りを中心に年${f.idx==='sp'?f.riskSp:f.riskAc}%ほどばらつくとして、5,000通り計算します。</p>`:''}
+ ${num('f.ideco','iDeCo（1人あたり）','万円/月',0.5,0,6.2,'定年まで積み立て、定年の年に一時金で受け取って預金に入ります（税金は計算に入れていません）。','例：0.5')}
+ ${f.kids>0?num('f.knisa','こどもNISA（1人あたり）','万円/月',0.5,0,5,'こどもNISAは子ども名義のお金。18〜21歳の大学の費用にあて、残りは22歳で子どもに渡します。','例：1'):''}</div>
+
+ <div class="card keepcard"><h2>手元に残す預金</h2>
+ <p class="hint">これをこえた預金は毎年、<b>NISA → こどもNISA → 特定口座</b>の順で投資にまわします。定年後に下回ったら、<b>特定口座 → NISA</b>の順で取り崩します（働いている間は、預金が足りなくなったときだけ取り崩します）。結婚式・旅行の自己負担や家の頭金など、使う予定のお金は使う年まで別に残します。</p>
+ ${num('f.keep1','子どもが生まれる前','万円',10,0,99999,`子どもを持たない場合は、定年までこの金額。${mon?`今の生活費＋家賃（月約${fr(mon)}万円）の${mo(f.keep1,mon)}。`:''}`)}
+ ${num('f.keep2','子どもがいる間','万円',10,0,99999,`1人目が生まれてから、末っ子が22歳になるまで。${mon?`今の生活費＋家賃の${mo(f.keep2,mon)}。`:''}`)}
+ ${num('f.keep3','子どもが巣立ったあと・定年以降','万円',10,0,99999,`${olm>0?`定年後の生活費（月${fr(olm)}万円）の${mo(f.keep3,olm)}。`:''}時期が重なるときは、多いほうの金額を残します。`)}
+ <p class="src">初期値は目安です（生活費＋家賃の約半年分・約1年分、定年後の生活費の約2年分）。ふたりで決めて変えてOK。</p></div>
+
+ <details class="more"><summary>くわしい設定と、単純化している点</summary>
+ ${num('f.retire','定年（年金開始は65歳）','歳',1,60,70)}
+ ${num('f.pension','年金の見込み（ふたり合計、0で自動）','万円/月',0.5,0,100,'自動のときは、基礎年金（満額 月70,608円）＋厚生年金を平均年収から概算。')}
+ ${num('f.taikin','退職金（夫の定年時）','万円',50,0,10000)}
+ ${num('f.oldShiso','定年後の生活費：質素','万円/月',0.5,0,200)}${num('f.oldAvg','定年後の生活費：平均','万円/月',0.5,0,200)}${num('f.oldYutori','定年後の生活費：ゆとり','万円/月',0.5,0,200)}
+ ${num('f.partInc','パートの年収','万円',10,0,300)}
+ ${num('f.kidBase','子ども1人の基本費用（0〜18歳）','万円/年',1,0,300,'学校の費用とは別。国立成育医療研究センター（2024）の合計 約2,173万円に合うように設定。')}
+ ${num('f.univLive','大学生の生活費（仕送りなど）','万円/年',5,0,300)}
+ ${num('f.birthCost','出産の自己負担（1人）','万円',1,0,100)}
+ ${num('f.moveCost','引っ越し費用（目安）','万円',5,0,300)}
+ ${num('f.kanri','マンションの管理費＋修繕積立金','万円/月',0.5,0,20)}
+ ${num('f.kodate','戸建ての修繕の積み立て（目安）','万円/月',0.5,0,20)}
+ ${num('f.rvar','変動金利','%',0.05,0,10)}${num('f.rfix','固定金利','%',0.05,0,10)}
+ ${num('f.addRate','35年をこえて借りるときの金利の上乗せ','%',0.05,0,2,'銀行によって年0.1〜0.3%ほど。')}
+ ${num('f.ageCap','返し終わるときの年齢の上限','歳未満',1,60,100,'多くの銀行は80歳未満。これをこえる年数は借りられないものとして、借りられる最長の年数で計算します。')}
+ ${num('f.rSp','S&amp;P500 控えめ','%/年',0.5,-5,20)}${num('f.rAc','オールカントリー 控えめ','%/年',0.5,-5,20)}
+ ${num('f.rSpB','S&amp;P500 強気','%/年',0.5,-5,20)}${num('f.rAcB','オールカントリー 強気','%/年',0.5,-5,20)}
+ ${num('f.riskSp','S&amp;P500 の想定リスク（値動きの大きさ）','%/年',0.5,0,45)}${num('f.riskAc','オールカントリー の想定リスク','%/年',0.5,0,45,'ニッセイ基礎研究所の分析（1989年10月〜2023年11月、円ベース・配当込み）で、S&amp;P500は18.31%、全世界株式は17.70%。ITバブル崩壊・リーマン・ショック・コロナ・ショックを含む期間です。')}
+ <p class="hint" style="margin-top:12px">単純化している点：値動きは、毎年の利回りが想定リターンを中心に正規分布でばらつくとして5,000通り計算しています（三菱UFJアセットマネジメントのシミュレーションと同じ考え方）。実際の相場では、大きな下げがこれより起きやすいとされています。生活費は年代ごとに一定（今のお金の価値）。パートの年収の壁、引っ越しによる収入の変化、税金の細かい計算（iDeCo・退職金の受け取り時の税金、こどもNISAの贈与など）、物価の上昇、家の売却は入れていません。特定口座は増えた分に約20%の税金がかかるとして簡易計算。</p></details>`;
+}
+let LAST=null,HOVER=-1,RT=0;
+function curRes(){LAST=simulate(cf(S.f),cw(S.w));return LAST}
+function missing(){
+ const f=S.f,m=[];
+ if(f.sa==null)m.push('夫の年齢');if(f.wa==null)m.push('妻の年齢');if(f.inc==null)m.push('平均年収');
+ if(hasAge(f)){const ao=olderAge(f);if(ao<f.retire){const i=decIdx(ao);if(f.lv[i]==null)m.push(`${LV_LAB[i][0]}の生活費`)}}
+ else if(!f.lv.some(v=>v!=null))m.push('今の年代の生活費');
+ if(f.rent==null)m.push('今の家賃');
+ return m;
+}
+const pctOf=v=>v<=0?'0%':v<0.01?'1%未満':Math.round(v*100)+'%';
+function renderFutOut(){
+ const f0=S.f;
+ document.getElementById('f-sub').textContent=hasAge(f0)?`夫${f0.sa}歳・妻${f0.wa}歳から、${endAt(f0)}になる年まで。今のお金の価値で、1年ずつ見ていきます。`:`年上のほうが${END_AGE}歳になる年まで、今のお金の価値で1年ずつ見ていきます。`;
+ const miss=missing();
+ if(miss.length){LAST=null;HOVER=-1;
+  document.getElementById('f-out').innerHTML=`<div class="gate"><p class="headline">年齢・平均年収・生活費・家賃を入れると、<br>ここにグラフが出ます</p><p>まだ入っていないもの<br>${miss.map(m=>`<span class="miss">${m}</span>`).join('')}</p><p class="hint">生活費は「平均を入れてみる」で、平均の数字から始めることもできます。</p></div>`;
+  document.getElementById('f-table').innerHTML='';return}
+ const f=cf(f0),r=curRes(),rows=r.rows,n=rows.length,E=n-1,pc=r.pct,end=endAt(f);
+ const med=pc.p50[E],low=pc.p5[E];
+ let head;
+ if(med<0){let k=0;while(k<E&&pc.p50[k]>=0)k++;head=`真ん中のケースでも、${atAge(f,rows[k].ao)}ごろ資産が<em>尽きる</em>見込み`}
+ else head=`${end}のとき、真ん中のケースで資産は<em>${man(med)}</em>`;
+ const b=r.burden,view=f0.view==='det'?'det':'mc';
+ const invNote=f.idx==null&&(f.nisa>0||f.ideco>0||f.knisa>0||f.nisa0>0)?'<p class="note">投資の中身（S&amp;P500・オールカントリー）を選ぶまで、投資は増えない計算です。</p>':'';
+ const legend=view==='mc'
+  ?`<span><i style="background:rgba(245,154,182,.3)"></i>上位5%〜下位5%</span><span><i style="background:rgba(245,154,182,.65)"></i>上位30%〜下位30%</span><span><i style="background:none;border-top:3px solid #C2416B;height:0;width:22px"></i>真ん中（中央値）</span><span><i style="background:none;border-top:2px dashed #3A3350;height:0;width:22px"></i>想定リターンどおり</span>`
+  :`<span><i style="background:var(--skyd)"></i>預金</span><span><i style="background:var(--pinkd)"></i>NISA・特定口座</span><span><i style="background:var(--mintd)"></i>iDeCo</span>${f.kids>0?'<span><i style="background:var(--butterd)"></i>こどもNISA</span>':''}${rows.some(x=>x.cash<0)?'<span><i style="background:#C9C2D6"></i>足りない分</span>':''}`;
+ document.getElementById('f-out').innerHTML=`
+ <p class="headline">${head}</p>
+ <div class="kpis">
+ <div class="kpi" style="background:var(--pink)"><p>${end}のときの資産</p><p class="big">${man(med)}</p><small>${r.mc?'5,000通りの真ん中（中央値）':'想定リターンどおりの場合'}</small></div>
+ <div class="kpi" style="background:var(--mint)"><p>下位5%のケースでも</p><p class="big">${man(low)}</p><small>かなり運が悪かったときの、${end}の資産</small></div>
+ <div class="kpi" style="background:var(--butter)"><p>お金が足りなくなる確率</p><p class="big">${pctOf(r.prob)}</p><small>預金と投資を使っても、足りない年がある割合</small></div>
+ <div class="kpi" style="background:var(--sky)"><p>家の返済</p><p class="big">${b?`<span class="burden ${['b-ok','b-mid','b-ng'][b.lv]}">${b.label}</span>`:'賃貸'}</p><small>${b?`毎月${yen(b.monthly*10000)}・手取りの${Math.round(b.ratio*100)}%<br>${b.term}年・${b.kind}${fr(b.rate0)}%${b.rate2?'→'+fr(b.rate2)+'%':''}・夫${b.payAge}歳で完済<br>利息の合計 約${man(b.interest)}`:'家は買わない設定'}</small></div>
+ </div>
+ ${invNote}
+ ${b&&b.capped?`<p class="note">${capText(b,f.ageCap)}</p>`:''}
+ ${b&&r.shortBuy?`<p class="note" style="background:#FFC2CF">買う年に、頭金と諸費用（${man(f.down+b.house.fee)}）を払うだけの預金が足りません。</p>`:''}
+ ${b?`<p class="hint">住まいの費用は毎月 約${yen(b.total*10000)}（ローン＋${b.house.mansion?'管理費・修繕積立金':'修繕の積み立て'}＋固定資産税）。物件の価格は年収の${b.mult.toFixed(1)}倍（平均は${f.move?'首都圏 7.1':'近畿圏 6.7'}倍）。${b.house.mpay2?`金利上昇後の返済は毎月${yen(b.house.mpay2*10000)}。`:''}${b.unpaid?`${end}の時点で、ローンが約${man(b.unpaid)}残っています。`:''}</p>`:''}
+ ${r.given>0?`<p class="hint">こどもNISAから子どもに渡すお金（想定リターンどおりの場合）：約${man(r.given)}。家の資産からは外しています。</p>`:''}
+ <div class="row" style="margin:12px 0 6px">${seg('f.view',[['mc','ばらつき（5,000通り）'],['det','内訳（想定リターンどおり）']],view)}</div>
+ <div class="chartbox"><canvas id="cv" role="img" aria-label="${end}までの資産のグラフ"></canvas><div class="tip" id="tip"></div>
+ <div class="legend" style="padding:6px 8px 2px">${legend}${S.plans.map((p,i)=>`<span><i style="background:none;border-top:3px dashed ${PC[i]};height:0;width:22px"></i>${esc(p.name)}（真ん中）</span>`).join('')}</div></div>
+ ${r.mc?`<div class="pctbox"><b>${end}のとき</b><span>上位5% ${man(pc.p95[E])}</span><span>上位30% ${man(pc.p70[E])}</span><span class="m">真ん中 ${man(pc.p50[E])}</span><span>下位30% ${man(pc.p30[E])}</span><span>下位5% ${man(pc.p5[E])}</span><span>想定リターンどおり ${man(rows[E].tot)}</span></div>`:''}
+ <div class="btns">
+ <div class="row"><span class="lab">年金</span>${seg('f.penRate',[[1,'想定どおり'],[0.5,'半分しかもらえない']],f.penRate)}</div>
+ ${f.buy&&f.rtype==='var'?`<div class="row"><span class="lab">金利上昇</span>${seg('f.rateUp',[[0,'なし'],[1,'+1%'],[2,'+2%']],f.rateUp)}<span class="hint">家を買って5年後から</span></div>`:''}
+ <div class="row"><span class="lab">プラン</span><button class="btn sub" data-act="keep" type="button" ${S.plans.length>=3?'disabled':''}>このプランをキープ</button>
+ <div class="plans">${S.plans.map((p,i)=>`<span class="plan"><i style="color:${PC[i]}"></i>${esc(p.name)}：${man(p.final)}（足りなくなる確率 ${pctOf(p.prob)}）<button type="button" data-act="del-plan" data-i="${i}" aria-label="${esc(p.name)}を消す">×</button></span>`).join('')}</div>
+ ${S.plans.length?'<button class="btn sub" type="button" data-act="clear-plans" data-confirm="もう一度押すと消えます">キープしたプランをすべて消す</button>':''}</div>
+ <div class="row"><span class="lab">結果</span><button class="btn pink" data-act="copy-f" type="button">結果をコピー</button><button class="btn sub" data-act="png" type="button" id="pngbtn">画像で保存</button></div>
+ <p class="hint">「結果をコピー」したら、「ふたりのお金ノート」のシミュレーション結果タブのA1に貼り付けると、表とグラフができあがります。</p>
+ </div>`;
+ renderTable(r);
+ drawMain();
+}
+function renderTable(r){
+ const box=document.getElementById('f-table'),pc=r.pct,V=v=>`<td>${(Math.round(v)||0).toLocaleString('ja-JP')}</td>`;
+ box.innerHTML=`<details class="more" ${S.f.showTable?'open':''} id="ytab"><summary>1年ごとの表を見る</summary><div class="scroll"><table class="ytable"><thead><tr><th>夫</th><th>妻</th><th>手取り収入</th><th>支出</th><th>年間収支</th><th>預金</th><th>NISA</th><th>特定口座</th><th>iDeCo</th><th>こどもNISA</th><th>資産合計</th><th>下位5%</th><th>真ん中</th><th>上位5%</th><th>できごと</th></tr></thead><tbody>${r.rows.map((x,i)=>`<tr class="${x.short?'neg':''}"><td>${x.ah}歳</td><td>${x.aw}歳</td>${[x.inc,x.exp,x.bal,x.cash,x.nisaV,x.taxV,x.ide,x.kn,x.tot,pc.p5[i],pc.p50[i],pc.p95[i]].map(V).join('')}<td>${x.ev.join('、')}</td></tr>`).join('')}</tbody></table></div><p class="hint">単位：万円。「資産合計」までは、想定リターンどおりに増えた場合の内訳です。右の3列は5,000通りの下位5%・真ん中・上位5%。赤い行は、預金と投資を使っても足りない年です。</p></details>`;
+}
+
+/* ---------- グラフ ---------- */
+const PC=['#C2416B','#3F78B8','#7A6CC0'];
+const COL={cash:'#8EC3F5',inv:'#F59AB6',ide:'#7FD3B0',kn:'#F5CF4A',neg:'#C9C2D6'};
+function niceStep(range){const raw=range/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p}
+function drawChart(ctx,W,H,r,opt={}){
+ const rows=r.rows,n=rows.length,pc=r.pct,view=opt.view||'mc',fs=opt.fs||13,F=w=>`${w} ${fs}px 'Zen Maru Gothic','M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Yu Gothic','Meiryo',sans-serif`;
+ const band=r.loanBand||null,plans=opt.plans||[];
+ const L=Math.round(fs*5.2),R=Math.round(fs*2.4),T=Math.round(fs*6.6),B=Math.round(fs*(band?5.7:3.4));
+ const pw=W-L-R,ph=H-T-B;
+ let hi=0,lo=0,clipTop=0;
+ if(view==='mc'){
+  let h70=0,h95=0;for(let i=0;i<n;i++){h70=Math.max(h70,pc.p70[i],rows[i].tot);h95=Math.max(h95,pc.p95[i]);lo=Math.min(lo,pc.p5[i],rows[i].tot)}
+  for(const p of plans)for(const v of p.series){h70=Math.max(h70,v);lo=Math.min(lo,v)}
+  if(h95>h70*2.2){hi=h70*1.6;clipTop=h95}else hi=Math.max(h95,h70);
+ }else{
+  for(const x of rows){const pos=Math.max(0,x.cash)+x.inv+x.ide+x.kn;hi=Math.max(hi,pos,x.tot);lo=Math.min(lo,x.cash,x.tot)}
+  for(const p of plans)for(const v of p.series){hi=Math.max(hi,v);lo=Math.min(lo,v)}
+ }
+ const st=niceStep((hi-lo)||100);hi=Math.ceil(hi/st)*st||st;lo=Math.floor(lo/st)*st;
+ const X=i=>L+pw*i/Math.max(1,n-1),Y=v=>T+ph*(hi-v)/(hi-lo);
+ if(opt.bg){ctx.fillStyle=opt.bg;ctx.fillRect(0,0,W,H)}else ctx.clearRect(0,0,W,H);
+ ctx.font=F(500);ctx.textBaseline='middle';
+ for(let v=lo;v<=hi+1e-6;v+=st){const y=Y(v);ctx.strokeStyle=v===0?'#3A3350':'#ECE4EE';ctx.lineWidth=v===0?1.5:1;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();ctx.fillStyle='#5A5270';ctx.textAlign='right';ctx.fillText(v===0?'0':(Math.abs(v)>=10000?(v/10000).toLocaleString('ja-JP')+'億':v.toLocaleString('ja-JP')+'万'),L-8,y)}
+ const line=(s,col,dash,w)=>{ctx.save();ctx.setLineDash(dash);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();s.forEach((v,i)=>{if(i>=n)return;const y=Y(v);i?ctx.lineTo(X(i),y):ctx.moveTo(X(i),y)});ctx.stroke();ctx.restore()};
+ ctx.save();ctx.beginPath();ctx.rect(L,T-2,pw,ph+4);ctx.clip();
+ if(view==='mc'){
+  const area=(a,b,col)=>{ctx.beginPath();for(let i=0;i<n;i++){const y=Y(b[i]);i?ctx.lineTo(X(i),y):ctx.moveTo(X(i),y)}for(let i=n-1;i>=0;i--)ctx.lineTo(X(i),Y(a[i]));ctx.closePath();ctx.fillStyle=col;ctx.fill()};
+  if(r.mc){area(pc.p5,pc.p95,'rgba(245,154,182,.3)');area(pc.p30,pc.p70,'rgba(245,154,182,.65)')}
+  plans.forEach((p,i)=>line(p.series,PC[i],[8,6],2.5));
+  line(rows.map(x=>x.tot),'#3A3350',[7,6],2);
+  line(pc.p50,'#C2416B',[],3);
+ }else{
+  const layer=(fn0,fn1,col)=>{ctx.beginPath();rows.forEach((x,i)=>{const y=Y(fn1(x));i?ctx.lineTo(X(i),y):ctx.moveTo(X(i),y)});for(let i=n-1;i>=0;i--)ctx.lineTo(X(i),Y(fn0(rows[i])));ctx.closePath();ctx.fillStyle=col;ctx.fill()};
+  const c0=x=>Math.max(0,x.cash);
+  layer(()=>0,c0,COL.cash);layer(c0,x=>c0(x)+x.inv,COL.inv);layer(x=>c0(x)+x.inv,x=>c0(x)+x.inv+x.ide,COL.ide);layer(x=>c0(x)+x.inv+x.ide,x=>c0(x)+x.inv+x.ide+x.kn,COL.kn);
+  if(rows.some(x=>x.cash<0))layer(()=>0,x=>Math.min(0,x.cash),COL.neg);
+  plans.forEach((p,i)=>line(p.series,PC[i],[8,6],2.5));
+  line(rows.map(x=>x.tot),'#3A3350',[],2.5);
+ }
+ ctx.restore();
+ if(clipTop){ctx.font=F(700);ctx.fillStyle='#C2416B';ctx.textAlign='right';ctx.textBaseline='top';ctx.fillText(`↑ 上位5%は最大 ${man(clipTop)}（グラフの上にはみ出しています）`,W-R-4,T+4)}
+ /* x軸 */
+ ctx.fillStyle='#5A5270';ctx.textAlign='center';ctx.textBaseline='top';ctx.font=F(500);
+ const step=pw<520?10:5;rows.forEach((x,i)=>{if(x.ah%step===0||i===0&&n<12){const cx=Math.min(X(i),W-fs*1.8);ctx.fillText(`夫${x.ah}歳`,cx,T+ph+8);ctx.fillText(`妻${x.aw}`,cx,T+ph+8+fs*1.3)}});
+ /* ローンの返済期間 */
+ if(band&&band.from<n){
+  const x1=X(band.from),x2=X(Math.min(band.to,n-1)),bh=Math.round(fs*1.6),by=T+ph+8+fs*2.85;
+  ctx.fillStyle='#D7EBFF';ctx.strokeStyle='#8EC3F5';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x1,by,Math.max(x2-x1,bh),bh,bh/2);ctx.fill();ctx.stroke();
+  ctx.font=F(700);ctx.fillStyle='#3A3350';ctx.textBaseline='middle';
+  const tw=ctx.measureText(band.label).width;let tx;
+  if(tw+fs*1.2<x2-x1){ctx.textAlign='center';tx=(x1+x2)/2}else{ctx.textAlign='left';tx=Math.max(L,Math.min(x1+fs*.6,W-R-tw))}
+  ctx.fillText(band.label,tx,by+bh/2+1);
+ }
+ /* できごと */
+ const slots=[[],[],[],[]],efs=Math.round(fs*.92);ctx.font=`700 ${efs}px 'Zen Maru Gothic','M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Yu Gothic','Meiryo',sans-serif`;ctx.textBaseline='middle';
+ rows.forEach((x,i)=>{const evs=x.ev.filter(e=>!/iDeCo|退職金|こどもNISA/.test(e));if(!evs.length)return;
+  const label=evs.join('・'),w=ctx.measureText(label).width+efs*1.2;
+  let cx=Math.min(Math.max(X(i),L+w/2),W-R-w/2),row=0;
+  while(row<4&&slots[row].some(([a,b])=>cx-w/2<b+4&&cx+w/2>a-4))row++;
+  if(row===4){row=0;let best=1e9;slots.forEach((sl,k)=>{const end=Math.max(0,...sl.map(z=>z[1]));if(end<best){best=end;row=k}});cx=Math.min(best+6+w/2,W-R-w/2)}
+  slots[row].push([cx-w/2,cx+w/2]);const y=efs*1.05+row*efs*1.6;
+  ctx.strokeStyle='rgba(58,51,80,.28)';ctx.setLineDash([3,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(i),y+efs*.7);ctx.lineTo(X(i),T+ph);ctx.stroke();ctx.setLineDash([]);
+  const e=label;ctx.fillStyle=/金利/.test(e)?'#FFD9E4':/家|引っ越し|ローン/.test(e)?'#D7EBFF':/第\d子/.test(e)?'#CFF0E2':/結婚|旅行/.test(e)?'#FFF0B8':'#E6DEFF';
+  const h=efs*1.45;ctx.beginPath();ctx.roundRect(cx-w/2,y-h/2,w,h,h/2);ctx.fill();ctx.fillStyle='#3A3350';ctx.textAlign='center';ctx.fillText(label,cx,y+1)});
+ if(opt.hover>=0&&opt.hover<n){const x=X(opt.hover);ctx.strokeStyle='#3A3350';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke()}
+ return {X,L,pw,n};
+}
+let GEO=null;
+function drawMain(){
+ const cv=document.getElementById('cv');if(!cv||!LAST)return;
+ const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+ cv.width=W*dpr;cv.height=H*dpr;const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+ GEO=drawChart(ctx,W,H,LAST,{plans:S.plans,hover:HOVER,fs:W<600?11:13,view:S.f.view==='det'?'det':'mc'});
+}
+function onMove(e){
+ const cv=document.getElementById('cv');if(!cv||!GEO||!LAST)return;
+ const rc=cv.getBoundingClientRect(),x=e.clientX-rc.left;
+ const i=Math.round((x-GEO.L)/GEO.pw*(GEO.n-1));
+ const tip=document.getElementById('tip');
+ if(i<0||i>=GEO.n){HOVER=-1;tip.style.display='none';drawMain();return}
+ HOVER=i;drawMain();
+ const r=LAST.rows[i],pc=LAST.pct;
+ tip.innerHTML=S.f.view==='det'
+  ?`<b>夫${r.ah}歳・妻${r.aw}歳</b><br>資産合計 <b>${man(r.tot)}</b><br>預金 ${man(r.cash)}<br>NISA ${man(r.nisaV)}／特定口座 ${man(r.taxV)}<br>iDeCo ${man(r.ide)}${r.kn>0?`／こどもNISA ${man(r.kn)}`:''}<br>年間収支 ${man(r.bal)}${r.ev.length?`<br>${esc(r.ev.join('、'))}`:''}`
+  :`<b>夫${r.ah}歳・妻${r.aw}歳</b><br>上位5% ${man(pc.p95[i])}<br>上位30% ${man(pc.p70[i])}<br><b>真ん中 ${man(pc.p50[i])}</b><br>下位30% ${man(pc.p30[i])}<br>下位5% ${man(pc.p5[i])}<br>想定リターンどおり ${man(r.tot)}${r.ev.length?`<br>${esc(r.ev.join('、'))}`:''}`;
+ tip.style.display='block';const left=Math.min(Math.max(8,x+16),cv.clientWidth-tip.offsetWidth-8);tip.style.left=left+'px';tip.style.top='60px';
+}
+
+/* ---------- 出力（コピー・画像） ---------- */
+function condText(){
+ const f=cf(S.f),w=cw(S.w),wr=wedCalc(w),h=houseOf(f),r=LAST,b=r&&r.burden;
+ const ao=olderAge(f),i0=decIdx(ao),dec=[0,1,2,3].filter(i=>i>=i0&&ao<f.retire);
+ const parts=[`夫${f.sa}歳・妻${f.wa}歳から${endAt(f)}まで`,`平均年収${f.inc}万円`];
+ if(dec.length)parts.push(`生活費 月${dec.map(i=>LV_LAB[i][0]+fr(lvAt(f,30+i*10))).join('・')}万円`);
+ parts.push(`定年後の生活費 ${OLDN[f.oldLvl]}（月${fr(oldLv(f))}万円）`,`子ども${f.kids}人`);
+ if(f.kids>0)parts.push(WORK.find(x=>x[0]===f.work)[1]);
+ parts.push(w.style==='none'?'結婚式なし':`結婚式・旅行の自己負担${Math.round(wr.self)}万円`);
+ if(f.move)parts.push(`${f.moveIn}年後に東京近郊へ`);
+ parts.push(f.buy&&b?`夫${b.buyAge}歳で${h[1]}（${f.price.toLocaleString()}万円・${b.kind}${fr(b.rate0)}%・${b.term}年・夫${b.payAge}歳で完済・利息の合計 約${Math.round(b.interest).toLocaleString('ja-JP')}万円）`:'賃貸のまま');
+ parts.push(`NISA月${f.nisa}万円（${f.idx==null?'中身は未選択':(f.idx==='sp'?'S&P500':'オールカントリー')+'・'+(f.bull?'強気':'控えめ')+'・リスク年'+(f.idx==='sp'?f.riskSp:f.riskAc)+'%'}）`,`iDeCo月${f.ideco}万円×2人`);
+ if(f.kids>0&&f.knisa>0)parts.push(`こどもNISA月${f.knisa}万円×${f.kids}人`);
+ parts.push(`手元に残す預金 ${f.keep1}・${f.keep2}・${f.keep3}万円`);
+ if(f.penRate!==1)parts.push('年金は想定の半分');
+ if(f.kids>0&&f.pLeave==='year')parts.push(`${f.carer==='w'?'夫':'妻'}も育休1年`);
+ if(f.buy&&f.rateUp)parts.push(`金利上昇+${f.rateUp}%`);
+ return parts.join('／');
+}
+function tsv(){
+ const r=LAST||curRes(),rows=r.rows,E=rows.length-1,pc=r.pct,f=S.f;
+ const R=v=>Math.round(v);
+ const L=[['ふたりのお金シミュレーション（結果）'],['プラン名','（ここにプラン名を書いてね）'],['平均年収（額面）',f.inc??0,'万円'],[`${endAt(f)}のときの資産（真ん中のケース）`,R(pc.p50[E]),'万円'],['下位5%のケース',R(pc.p5[E]),'万円'],['お金が足りなくなる確率',Math.round(r.prob*1000)/10,'%'],['条件',condText()],['単位：万円'],
+  ['夫の年齢','妻の年齢','手取り収入','支出','年間収支','預金','NISAなど','iDeCo','こどもNISA','資産合計（想定リターンどおり）','下位5%','下位30%','真ん中','上位30%','上位5%','できごと']];
+ rows.forEach((x,i)=>L.push([x.ah,x.aw,R(x.inc),R(x.exp),R(x.bal),R(x.cash),R(x.inv),R(x.ide),R(x.kn),R(x.tot),R(pc.p5[i]),R(pc.p30[i]),R(pc.p50[i]),R(pc.p70[i]),R(pc.p95[i]),x.ev.join('、')]));
+ return L.map(a=>a.join('\t')).join('\n');
+}
+async function savePng(){
+ try{await document.fonts.ready}catch(e){}
+ const W=1600,H=1000,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const r=LAST||curRes(),rows=r.rows,E=rows.length-1,pc=r.pct,f=S.f,view=f.view==='det'?'det':'mc';
+ const F=(w,s,n=false)=>`${w} ${s}px ${n?"'M PLUS Rounded 1c',":''}'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic','Meiryo',sans-serif`;
+ x.fillStyle='#FFF7F0';x.fillRect(0,0,W,H);
+ x.fillStyle='#3A3350';x.textBaseline='top';x.font=F(900,40);x.fillText('ふたりのお金シミュレーション',56,44);
+ x.font=F(500,18);x.fillStyle='#5A5270';
+ const cond=condText();let line='',y=104;for(const ch of cond){if(x.measureText(line+ch).width>W-112){x.fillText(line,56,y);y+=26;line=''}line+=ch}x.fillText(line,56,y);y+=44;
+ const bd=r.burden,end=endAt(f);
+ const k=[[`${end}のときの資産（真ん中）`,man(pc.p50[E]),'#FFD9E4',[]],['下位5%のケースでも',man(pc.p5[E]),'#CFF0E2',[]],['お金が足りなくなる確率',pctOf(r.prob),'#FFF0B8',[]],['家の返済',bd?`${bd.label}（手取りの${Math.round(bd.ratio*100)}%）`:'賃貸','#D7EBFF',bd?[`${bd.term}年・${bd.kind}${fr(bd.rate0)}%${bd.rate2?'→'+fr(bd.rate2)+'%':''}・夫${bd.payAge}歳で完済`,`利息の合計 約${man(bd.interest)}`]:[]]];
+ const kh=bd?156:108,kw=(W-112-36)/4;k.forEach(([a,b,col,sub],i)=>{const kx=56+i*(kw+12);x.fillStyle=col;x.beginPath();x.roundRect(kx,y,kw,kh,24);x.fill();x.fillStyle='#3A3350';x.font=F(700,18);x.fillText(a,kx+20,y+18);x.font=F(800,b.length>12?24:30,true);x.fillText(b,kx+20,y+52);
+  sub.forEach((s,j)=>{let fz=18;x.font=F(700,fz);while(fz>13&&x.measureText(s).width>kw-36){fz--;x.font=F(700,fz)}x.fillStyle='#3A3350';x.fillText(s,kx+20,y+96+j*26)})});
+ y+=kh+24;x.fillStyle='#FFFDFB';x.beginPath();x.roundRect(40,y,W-80,H-y-40,28);x.fill();
+ x.save();x.translate(56,y+12);drawChart(x,W-112,H-y-110,r,{plans:S.plans,fs:16,bg:'#FFFDFB',view});x.restore();
+ x.font=F(500,16);x.fillStyle='#5A5270';
+ x.fillText(view==='mc'?'ピンクの帯は5,000通りのうち上位5%〜下位5%（うすい）と上位30%〜下位30%（こい）。赤い線が真ん中、点線が想定リターンどおり。今のお金の価値で表示。':'預金（水色）・NISAと特定口座（ピンク）・iDeCo（ミント）・こどもNISA（黄色）の積み上げ。想定リターンどおりの場合。今のお金の価値で表示。',56,H-80);
+ const blob=await new Promise(res=>c.toBlob(res,'image/png')),name='ふたりのお金シミュレーション.png';
+ let dl=null;try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch(e){dl=null}
+ if(dl){try{await dl.save({filename:name,data:blob});toast('画像を保存しました')}catch(e){toast(e&&e.code==='declined'?'保存をやめました':'画像を保存できませんでした')}return}
+ try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('画像を保存しました（ダウンロードフォルダ）')}catch(e){toast('画像を保存できませんでした')}
+}
+
+/* ---------- 画面の切りかえと操作 ---------- */
+const VIEWS=['wallet-check','wedding','future'];
+function show(){
+ const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'wallet-check';S.tab=v;
+ for(const k of VIEWS){document.getElementById('v-'+k).classList.toggle('on',k===v);const t=document.getElementById('t-'+k);if(k===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')}
+ renderView(v);
+}
+function renderView(v=S.tab){
+ if(v==='wallet-check'){renderDiagForm();renderDiagOut()}
+ else if(v==='wedding'){renderWedForm();renderWedOut()}
+ else{renderFutForm();renderFutOut()}
+}
+function renderOut(v=S.tab){if(v==='wallet-check')renderDiagOut();else if(v==='wedding')renderWedOut();else renderFutOut()}
+function sideEffects(k,v){
+ const w=S.w,f=S.f;
+ if(k==='w.trip'&&TRIP[v])w.tripAmt=TRIP[v][1];
+ if(k==='w.style'&&w.guests!=null){if(v==='hiroen'&&w.guests<20)w.guests=null;if(v==='small'&&w.guests>29)w.guests=null}
+ if(k==='w.area'||k==='w.style')w.costMan=0;
+ if(k==='f.move'||k==='f.moveIn'){if(f.move&&f.buyIn<f.moveIn)f.buyIn=f.moveIn;const area=f.move?'tokyo':'osaka';if(!HOUSES[area].some(h=>h[0]===f.htype)){f.htype=HOUSES[area][0][0];f.price=HOUSES[area][0][2]}}
+ if(k==='f.htype'){const h=houseOf(f);f.price=h[2]}
+ if(k==='d.h.7'||k.startsWith('d.')&&/^d\.[hw]\.\d$/.test(k)){S.d.show=S.d.show&&!S.d.h.includes(null)&&!S.d.w.includes(null)}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-k]');
+ if(b){const k=b.dataset.k,v=JSON.parse(b.dataset.v);setp(k,v);sideEffects(k,v);save();renderView();return}
+ const a=e.target.closest('[data-act]');if(!a)return;
+ const act=a.dataset.act;
+ if(a.dataset.confirm&&a.dataset.armed!=='1'){a.dataset.armed='1';a.dataset.orig=a.textContent;a.textContent=a.dataset.confirm;a.classList.add('armed');clearTimeout(a._t);a._t=setTimeout(()=>{a.dataset.armed='';a.textContent=a.dataset.orig;a.classList.remove('armed')},3000);return}
+ if(a.dataset.confirm){clearTimeout(a._t);a.dataset.armed='';a.textContent=a.dataset.orig;a.classList.remove('armed')}
+ if(act==='clear'){const t=a.dataset.t;
+  if(t==='d')S.d=clone(DEF.d);
+  if(t==='w')S.w=clone(DEF.w);
+  if(t==='f'){const inc=S.f.inc,tb=S.f.showTable,vw=S.f.view;S.f=clone(DEF.f);S.f.inc=inc;S.f.showTable=tb;S.f.view=vw;HOVER=-1}
+  save();renderView();toast('入力をクリアしました')}
+ if(act==='lv-avg'){S.f.lv=LV_AVG.slice();save();renderView();toast('平均の生活費を入れました。ふたりに合わせて直してください')}
+ if(act==='clear-plans'){S.plans=[];save();renderFutOut();toast('キープしたプランを消しました')}
+ if(act==='next-w'){S.d.who='w';save();renderView();scrollTo({top:0})}
+ if(act==='show-d'){S.d.show=true;S.d.reveal=false;save();renderView();scrollTo({top:0})}
+ if(act==='edit-d'){S.d.show=false;S.d.reveal=false;S.d.who=a.dataset.p;save();renderView();scrollTo({top:0})}
+ if(act==='reveal-d'){S.d.reveal=!S.d.reveal;save();renderDiagOut()}
+ if(act==='reset-d'){S.d=clone(DEF.d);save();renderView()}
+ if(act==='copy-d'){const r=diag();copyText(`お財布タイプ診断\n夫：${TYPES[r.th].n}（${TYPES[r.th].s}）\n妻：${TYPES[r.tw].n}（${TYPES[r.tw].s}）\nズレ度：${r.zure}%\nおすすめのお財布スタイル：${STYLES[r.st].n}`,'診断の結果をコピーしました')}
+ if(act==='help-avg'){S.w.help=S.w.area==='osaka'?181.9:S.w.area==='tokyo'?191.5:183.5;save();renderView()}
+ if(act==='help-0'){S.w.help=0;save();renderView()}
+ if(act==='copy-w'){const r=wedCalc(cw(S.w));copyText(`結婚式・新婚旅行\n結婚式の総額\t${Math.round(r.total)}万円\nご祝儀の見込み\t${Math.round(r.gifts)}万円\n新婚旅行\t${Math.round(r.trip)}万円\n親からの援助\t${Math.round(r.help)}万円\nふたりの自己負担\t${Math.round(r.self)}万円`,'結婚式の結果をコピーしました')}
+ if(act==='keep'&&S.plans.length<3&&!missing().length){const r=LAST||curRes(),m=r.pct.p50;S.plans.push({name:`プラン${S.plans.length+1}`,series:m.map(v=>Math.round(v)),final:m[m.length-1],prob:r.prob});save();renderFutOut();toast('プランをキープしました')}
+ if(act==='del-plan'){S.plans.splice(+a.dataset.i,1);S.plans.forEach((p,i)=>p.name=`プラン${i+1}`);save();renderFutOut()}
+ if(act==='copy-f')copyText(tsv(),'結果をコピーしました。ノートの結果タブのA1に貼り付けてください');
+ if(act==='png')savePng();
+});
+document.addEventListener('input',e=>{const el=e.target;if(el.tagName!=='INPUT'||!el.dataset.k)return;const raw=el.value.trim(),v=parseFloat(raw),blank=defAt(el.dataset.k)===null;setp(el.dataset.k,raw===''||isNaN(v)?(blank?null:0):v);save();
+ if(el.dataset.k==='f.inc'&&S.tab==='wallet-check')return;if(el.dataset.k.startsWith('f.')){clearTimeout(RT);RT=setTimeout(()=>renderOut(),150)}else renderOut()});
+document.addEventListener('change',e=>{const el=e.target;if(el.tagName==='SELECT'&&el.dataset.k){const v=JSON.parse(el.value);setp(el.dataset.k,v);sideEffects(el.dataset.k,v);save();renderView()}
+ if(el.tagName==='INPUT'&&el.dataset.k&&/^f\./.test(el.dataset.k)&&S.tab==='future'){clearTimeout(RT);renderView()}});
+document.addEventListener('toggle',e=>{if(e.target.id==='ytab'){S.f.showTable=e.target.open;save()}},true);
+document.addEventListener('mousemove',e=>{if(e.target.id==='cv')onMove(e)});
+document.addEventListener('mouseleave',e=>{if(e.target.id==='cv'){HOVER=-1;document.getElementById('tip').style.display='none';drawMain()}},true);
+addEventListener('hashchange',show);
+const ro=new ResizeObserver(()=>drawMain());
+function start(data){
+ const saved=data&&data.S&&data.v===4?data.S:loadSaved();
+ if(saved)S=merge(DEF,saved);
+ if(!location.hash&&S.tab&&S.tab!=='wallet-check')history.replaceState(null,'','#'+S.tab);
+ show();
+ ro.observe(document.getElementById('f-out'));
+ document.fonts&&document.fonts.ready.then(()=>drawMain());
+}
+window.claude?.hot?.snapshot?.(()=>({S,v:4}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
