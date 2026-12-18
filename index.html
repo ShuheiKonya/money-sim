@@ -249,12 +249,12 @@ const DEF={
   nisa:null,idx:null,bull:false,ideco:null,knisa:null,
   keep1:200,keep2:450,keep3:600,
   rateUp:0,penRate:1,view:'mc',
-  pension:0,taikin:0,retire:65,rSp:5,rAc:4,rSpB:10,rAcB:9,riskSp:18,riskAc:18,birthCost:10,kanri:3,kodate:1,kidBase:85,univLive:0,showTable:false},
+  pension:0,taikinH:null,taikinW:null,retire:65,rSp:5,rAc:4,rSpB:10,rAcB:9,riskSp:18,riskAc:18,birthCost:10,kanri:3,kodate:1,kidBase:85,univ:'home',univHome:85,shiokuri:9.2,awayStart:70,hvM:30,landO:34,landT:40,showTable:false},
  plans:[]
 };
 const defAt=p=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],DEF);
 /* 計算用：空欄は0、未選択は「なし」 */
-function cf(f){return {...f,inc:f.inc??0,cash:f.cash??0,nisa0:f.nisa0??0,rent:f.rent??0,kids:f.kids??0,move:!!f.move,buy:!!f.buy,down:f.down??0,hhelp:f.hhelp??0,nisa:f.nisa??0,ideco:f.ideco??0,knisa:f.knisa??0,price:f.price??0}}
+function cf(f){return {...f,inc:f.inc??0,cash:f.cash??0,nisa0:f.nisa0??0,rent:f.rent??0,kids:f.kids??0,move:!!f.move,buy:!!f.buy,down:f.down??0,hhelp:f.hhelp??0,nisa:f.nisa??0,ideco:f.ideco??0,knisa:f.knisa??0,price:f.price??0,taikinH:f.taikinH??0,taikinW:f.taikinW??0}}
 function cw(w){return {...w,style:w.style??'none',trip:w.trip??'none',guests:w.guests??0,tripAmt:w.tripAmt??0,help:w.help??0}}
 const hasAge=f=>f.sa!=null&&f.wa!=null;
 const olderAge=f=>Math.max(f.sa,f.wa);
@@ -440,6 +440,7 @@ function plan(f,W){
  const moveT=f.move?f.moveIn:999;
  const hs=houseOf(f),lt=loanTerms(f),buyT=f.buy?lt.bt:999,isNew=hs[4]==='new',fee0=f.price*(isNew?.05:.08);
  let bal=0,mpay=0,rate=0,monthsLeft=0,loan=0,limit=0,house=null;
+ const hvRate=f.buy?(hs[3]==='m'?f.hvM:(f.move?f.landT:f.landO))/100:0;
  const gsum={h:0,w:0};for(const p of['h','w'])for(let a=22;a<a0[p];a++)gsum[p]+=base(p,a);
  for(let t=0;t<=N;t++){
   const age={h:f.sa+t,w:f.wa+t},ao=Math.max(age.h,age.w),ev=[],taxes={},idC={h:0,w:0},idPay={h:false,w:false};
@@ -467,7 +468,7 @@ function plan(f,W){
    const ide=a<f.retire?f.ideco*12:0;idC[p]=ide;
    const tx=tax(g2,ide);
    income+=tx.net+ben;
-   if(a===f.retire&&p==='h'&&f.taikin>0){income+=f.taikin;ev.push('退職金')}
+   {const tk=p==='h'?f.taikinH:f.taikinW;if(a===f.retire&&tk>0){income+=tk;ev.push((p==='h'?'夫':'妻')+'の退職金')}}
    if(a>=65){const pen=(f.pension>0?f.pension*6:84.7+gsum[p]*.005481)*(f.penRate||1);income+=pen}
    if(ide>0)expense+=.2232;
    if(a===f.retire&&f.ideco>0){idPay[p]=true;ev.push((p==='h'?'夫':'妻')+'のiDeCo受取')}
@@ -477,8 +478,10 @@ function plan(f,W){
   const kidC=kids.map(()=>0),kidU=kids.map(()=>0);
   kids.forEach((b,i)=>{const a=t-b;if(a<0)return;
    if(a===0){expense+=f.birthCost;ev.push(`第${i+1}子`)}
-   if(a<=18)expense+=f.kidBase;
-   const sc=school(a,f.path)+(a>=18&&a<=21?f.univLive:0);expense+=sc;
+   if(a<=17)expense+=f.kidBase;
+   /* 大学の4年間（18〜21歳の年）：自宅なら生活費、下宿なら仕送り＋はじめる費用（1回） */
+   const ul=a>=18&&a<=21?(f.univ==='away'?f.shiokuri*12+(a===18?f.awayStart:0):f.univHome):0;
+   const sc=school(a,f.path)+ul;expense+=sc;
    if(a>=18&&a<=21)kidU[i]=sc;
    if(a<=18)income+=(i>=2?36:a<=2?18:12)*(a===18?.5:1);
    if(a<=17)kidC[i]=Math.min(60,f.knisa*12);
@@ -512,7 +515,7 @@ function plan(f,W){
   if(age.w===f.retire)ev.push('妻の定年・年金');
   /* 手元に残す預金＝時期ごとの金額＋使う予定のお金 */
   const reserve=keepAt(f,t,kids,ao)+(f.buy&&t<buyT?f.down+fee0:0)+(t<wedT&&W.style!=='none'?wr.wedSelf:0)+(t<tripT&&W.trip!=='none'?wr.tripSelf:0);
-  rows.push({t,ah:age.h,aw:age.w,ao,ret:ao>=f.retire,inc:income,exp:expense,bal:income-expense,lump,nisaC:ao<f.retire?f.nisa*12:0,idC,idPay,kidC,kidU,reserve,ev});
+  rows.push({t,ah:age.h,aw:age.w,ao,ret:ao>=f.retire,hv:t>=buyT?f.price*hvRate:0,inc:income,exp:expense,bal:income-expense,lump,nisaC:ao<f.retire?f.nisa*12:0,idC,idPay,kidC,kidU,reserve,ev});
  }
  let burden=null;
  if(house){
@@ -521,7 +524,7 @@ function plan(f,W){
   const lv=ratio<=.2?0:ratio<=.25?1:2;
   const unpaid=bal>0.5?bal:0;
   burden={ratio,mult,avg,lv,label:['よゆう','ギリギリ','きびしい'][lv],monthly:house.mpay,total:house.mpay+((house.mansion?f.kanri:f.kodate)+house.price*.004/12),house,
-   term:house.term,max:house.max,capped:house.capped,kind:house.kind,rate0:house.rate0,rate2:house.rate2,buyAge:house.ageAt,payAge:house.ageAt+house.term,interest:house.paidSum-(house.loan-bal),unpaid};
+   term:house.term,max:house.max,capped:house.capped,kind:house.kind,rate0:house.rate0,rate2:house.rate2,buyAge:house.ageAt,payAge:house.ageAt+house.term,interest:house.paidSum-(house.loan-bal),unpaid,hv:house.price*hvRate,hvPct:Math.round(hvRate*100)};
  }
  let loanBand=null;
  if(house&&house.loan>0){const to=Math.min(house.payT-1,N);loanBand={from:house.t,to,label:`ローン返済中：夫${f.sa+house.t}〜${f.sa+house.payT-1}歳（${house.kind}${fr(house.rate0)}%${house.rate2?'→'+fr(house.rate2)+'%':''}・${house.term}年）`}}
@@ -567,7 +570,7 @@ function engine(P,f,rets,rec){
   if(cash<-0.5&&broke<0)broke=t;
   let knT=0;for(let i=0;i<K;i++)knT+=kn[i];
   const tot=cash+nisa+tx+idh+idw+knT;tots[t]=tot;
-  if(rec)out.push({t,ah:y.ah,aw:y.aw,ao:y.ao,inc:y.inc,exp:y.exp,bal:y.bal,cash,nisaV:nisa,taxV:tx,inv:nisa+tx,ide:idh+idw,kn:knT,tot,ev,short:cash<-0.5});
+  if(rec)out.push({t,ah:y.ah,aw:y.aw,ao:y.ao,inc:y.inc,exp:y.exp,bal:y.bal,cash,nisaV:nisa,taxV:tx,inv:nisa+tx,ide:idh+idw,kn:knT,tot,hv:y.hv,ev,short:cash<-0.5});
  }
  return {tots,broke,given,rows:out,shortBuy};
 }
@@ -623,7 +626,10 @@ function renderFutForm(){
  ${num('f.inc','ふたりの平均年収（額面）','万円',10,0,5000,'ふたりとも同じ年収として計算します。年齢ごとの伸びは厚生労働省の賃金統計から。','例：450')}
  ${num('f.cash','今の預金（ふたり合計）','万円',10,0,99999,'','例：300')}
  ${num('f.nisa0','今のNISAの残高（ふたり合計）','万円',10,0,99999,'','例：50')}
- ${num('f.rent','今の家賃','万円/月',0.5,0,100,'','例：12')}</div>
+ ${num('f.rent','今の家賃','万円/月',0.5,0,100,'','例：12')}
+ ${num('f.taikinH','夫の退職金（定年の年）','万円',50,0,10000,'','例：0')}
+ ${num('f.taikinW','妻の退職金（定年の年）','万円',50,0,10000,'空欄は0円。定年の年に受け取って預金に入ります（退職金・iDeCoを受け取るときの税金は計算に入れていません）。','例：0')}
+ <p class="src">参考：定年退職の平均は、大学・大学院卒 1,896万円、高校卒 1,682万円（厚生労働省「就労条件総合調査」2023年。勤続20年以上・45歳以上の定年退職者、管理・事務・技術職）。</p></div>
 
  <div class="card" style="background:var(--butter)"><h2>毎月の生活費（夫婦2人分）</h2>
  <p class="hint">家賃・子どもの費用・学費はシミュレーターが別に足すので、ここには夫婦2人の分だけを入れます。年代は年上のほうの年齢で切りかわり、空欄の年代は、ひとつ前の年代と同じ金額で計算します。</p>
@@ -638,7 +644,10 @@ function renderFutForm(){
  <h3>子どもの人数</h3>${seg('f.kids',[[0,'0人'],[1,'1人'],[2,'2人'],[3,'3人']],f.kids)}
  ${f.kids>0?sel('f.k1','1人目が生まれるのは',yearOpts(f,0,12)):''}
  ${f.kids>1?sel('f.gap','次の子までの間かく',[[2,'2年'],[3,'3年'],[4,'4年'],[5,'5年']]):''}
- ${f.kids>0?`<h3>進路</h3>${seg('f.path',[['pub','公立中心'],['part','一部私立'],['priv','私立中心']],f.path)}<p class="hint">${{pub:'大学は国公立',part:'高校と大学が私立',priv:'小学校から大学まで私立'}[f.path]}</p>`:''}
+ ${f.kids>0?`<h3>進路</h3>${seg('f.path',[['pub','公立中心'],['part','一部私立'],['priv','私立中心']],f.path)}<p class="hint">${{pub:'大学は国公立',part:'高校と大学が私立',priv:'小学校から大学まで私立'}[f.path]}</p>
+ <h3>大学の間の住まい</h3>${seg('f.univ',[['home','自宅から通う'],['away','下宿（仕送り）']],f.univ)}
+ <p class="hint">大学の4年間（18〜21歳の年）。子ども全員に同じ選択が入ります。</p>
+ ${f.univ==='away'?num('f.shiokuri','仕送り（1人あたり）','万円/月',0.5,0,50,'首都圏の私大に入った下宿生への仕送りは、平均 月9万1,600円（家賃 月7万1,800円をふくむ）。')+num('f.awayStart','下宿をはじめる費用（1人1回）','万円',5,0,500,'敷金・礼金・家具や家電など。18歳の年に1回。下宿生と自宅生の「受験から入学までの費用」の差 約70万円が目安（東京私大教連「私立大学新入生の家計負担調査」2025年度）。'):num('f.univHome','大学生の生活費（自宅・1人あたり）','万円/年',5,0,300,'家での食費・スマホ・服・おこづかいなど。0〜17歳の基本費用（年85万円）と同じ金額を目安にしています。')}`:''}
  ${f.kids>0?`<h3>育休・時短をとる人</h3>${seg('f.carer',[['w','妻'],['h','夫']],f.carer)}
  ${sel('f.work','働き方',WORK)}
  <h3>${f.carer==='w'?'夫':'妻'}の育休（生まれてすぐ）</h3>${seg('f.pLeave',[['year','1年'],['half','半年'],['month','1か月'],['none','なし']],f.pLeave)}`:''}</div>
@@ -656,7 +665,8 @@ function renderFutForm(){
  <h3>金利</h3>${seg('f.rtype',[['var',`変動 ${f.rvar}%`],['fix',`固定 ${f.rfix}%`]],f.rtype)}
  <h3>返済の年数</h3>${seg('f.term',[[35,'35年'],[50,'50年']],f.term)}
  ${loanNote(cf(f))}
- <p class="hint">購入時の諸費用（新築5%・中古8%）、管理費・修繕、固定資産税、住宅ローン控除（簡易）も入れています。完済後も、管理費・修繕と固定資産税はかかり続けます。</p>`:''}</div>
+ <p class="hint">購入時の諸費用（新築5%・中古8%）、管理費・修繕、固定資産税、住宅ローン控除（簡易）も入れています。完済後も、管理費・修繕と固定資産税はかかり続けます。</p>
+ <p class="hint">家の価値（参考）：戸建ては土地の分（大阪は価格の${f.landO}%・首都圏は${f.landT}%）、マンションは購入価格の${f.hvM}%として、資産合計とは別に表示します。</p>`:''}</div>
 
  <div class="card" style="background:var(--lav)"><h2>投資</h2>
  ${num('f.nisa','NISAの積立（ふたり合計）','万円/月',0.5,0,30,'定年まで毎月積み立てます。','例：3')}
@@ -677,15 +687,15 @@ function renderFutForm(){
  <details class="more"><summary>くわしい設定と、単純化している点</summary>
  ${num('f.retire','定年（年金開始は65歳）','歳',1,60,70)}
  ${num('f.pension','年金の見込み（ふたり合計、0で自動）','万円/月',0.5,0,100,'自動のときは、基礎年金（満額 月70,608円）＋厚生年金を平均年収から概算。')}
- ${num('f.taikin','退職金（夫の定年時）','万円',50,0,10000)}
  ${num('f.oldShiso','定年後の生活費：質素','万円/月',0.5,0,200)}${num('f.oldAvg','定年後の生活費：平均','万円/月',0.5,0,200)}${num('f.oldYutori','定年後の生活費：ゆとり','万円/月',0.5,0,200)}
  ${num('f.partInc','パートの年収','万円',10,0,300)}
- ${num('f.kidBase','子ども1人の基本費用（0〜18歳）','万円/年',1,0,300,'学校の費用とは別。国立成育医療研究センター（2024）の合計 約2,173万円に合うように設定。')}
- ${num('f.univLive','大学生の生活費（仕送りなど）','万円/年',5,0,300)}
+ ${num('f.kidBase','子ども1人の基本費用（0〜17歳）','万円/年',1,0,300,'学校の費用とは別。国立成育医療研究センター（2024）の0〜18歳の合計 約2,173万円に合うように設定（18歳の年からは「大学の間の住まい」の金額）。')}
  ${num('f.birthCost','出産の自己負担（1人）','万円',1,0,100)}
  ${num('f.moveCost','引っ越し費用（目安）','万円',5,0,300)}
  ${num('f.kanri','マンションの管理費＋修繕積立金','万円/月',0.5,0,20)}
  ${num('f.kodate','戸建ての修繕の積み立て（目安）','万円/月',0.5,0,20)}
+ ${num('f.landO','家の価値：戸建ての土地の割合（大阪）','%',1,0,100)}${num('f.landT','家の価値：戸建ての土地の割合（首都圏）','%',1,0,100,'フラット35利用者調査（2025年度）の土地付注文住宅で、所要資金のうち土地取得費は近畿圏 約34%（5,486.0万円のうち1,884.3万円）、首都圏 約40%（6,404.3万円のうち2,590.0万円）。建物は価値0として、土地の分だけを数えます。')}
+ ${num('f.hvM','家の価値：マンション（購入価格に対して）','%',1,0,100,'首都圏の中古マンションの1㎡あたりの成約価格は、築31〜40年で築5年以内の約3割（東日本不動産流通機構「築年数から見た首都圏の不動産流通市場」2025年）。長く住んだあとに残る価値として30%を目安にしています。')}
  ${num('f.rvar','変動金利','%',0.05,0,10)}${num('f.rfix','固定金利','%',0.05,0,10)}
  ${num('f.addRate','35年をこえて借りるときの金利の上乗せ','%',0.05,0,2,'銀行によって年0.1〜0.3%ほど。')}
  ${num('f.ageCap','返し終わるときの年齢の上限','歳未満',1,60,100,'多くの銀行は80歳未満。これをこえる年数は借りられないものとして、借りられる最長の年数で計算します。')}
@@ -721,19 +731,20 @@ function renderFutOut(){
  const invNote=f.idx==null&&(f.nisa>0||f.ideco>0||f.knisa>0||f.nisa0>0)?'<p class="note">投資の中身（S&amp;P500・オールカントリー）を選ぶまで、投資は増えない計算です。</p>':'';
  const legend=view==='mc'
   ?`<span><i style="background:rgba(245,154,182,.3)"></i>上位5%〜下位5%</span><span><i style="background:rgba(245,154,182,.65)"></i>上位30%〜下位30%</span><span><i style="background:none;border-top:3px solid #C2416B;height:0;width:22px"></i>真ん中（中央値）</span><span><i style="background:none;border-top:2px dashed #3A3350;height:0;width:22px"></i>想定リターンどおり</span>`
-  :`<span><i style="background:var(--skyd)"></i>預金</span><span><i style="background:var(--pinkd)"></i>NISA・特定口座</span><span><i style="background:var(--mintd)"></i>iDeCo</span>${f.kids>0?'<span><i style="background:var(--butterd)"></i>こどもNISA</span>':''}${rows.some(x=>x.cash<0)?'<span><i style="background:#C9C2D6"></i>足りない分</span>':''}`;
+  :`<span><i style="background:var(--skyd)"></i>預金</span><span><i style="background:var(--pinkd)"></i>NISA・特定口座</span><span><i style="background:var(--mintd)"></i>iDeCo</span>${f.kids>0?'<span><i style="background:var(--butterd)"></i>こどもNISA</span>':''}${rows.some(x=>x.cash<0)?'<span><i style="background:#C9C2D6"></i>足りない分</span>':''}${b?'<span><i style="background:rgba(183,166,242,.35);border:1.5px dashed #7A6CC0;box-sizing:border-box"></i>家の価値（参考・資産合計には入れない）</span>':''}`;
  document.getElementById('f-out').innerHTML=`
  <p class="headline">${head}</p>
  <div class="kpis">
  <div class="kpi" style="background:var(--pink)"><p>${end}のときの資産</p><p class="big">${man(med)}</p><small>${r.mc?'5,000通りの真ん中（中央値）':'想定リターンどおりの場合'}</small></div>
  <div class="kpi" style="background:var(--mint)"><p>下位5%のケースでも</p><p class="big">${man(low)}</p><small>かなり運が悪かったときの、${end}の資産</small></div>
  <div class="kpi" style="background:var(--butter)"><p>お金が足りなくなる確率</p><p class="big">${pctOf(r.prob)}</p><small>預金と投資を使っても、足りない年がある割合</small></div>
- <div class="kpi" style="background:var(--sky)"><p>家の返済</p><p class="big">${b?`<span class="burden ${['b-ok','b-mid','b-ng'][b.lv]}">${b.label}</span>`:'賃貸'}</p><small>${b?`毎月${yen(b.monthly*10000)}・手取りの${Math.round(b.ratio*100)}%<br>${b.term}年・${b.kind}${fr(b.rate0)}%${b.rate2?'→'+fr(b.rate2)+'%':''}・夫${b.payAge}歳で完済<br>利息の合計 約${man(b.interest)}`:'家は買わない設定'}</small></div>
+ <div class="kpi" style="background:var(--sky)"><p>家の返済</p><p class="big">${b?`<span class="burden ${['b-ok','b-mid','b-ng'][b.lv]}">${b.label}</span>`:'賃貸'}</p><small>${b?`毎月${yen(b.monthly*10000)}・手取りの${Math.round(b.ratio*100)}%<br>${b.term}年・${b.kind}${fr(b.rate0)}%${b.rate2?'→'+fr(b.rate2)+'%':''}・夫${b.payAge}歳で完済<br>利息の合計 約${man(b.interest)}<br>家の価値（参考）約${man(b.hv)}`:'家は買わない設定'}</small></div>
  </div>
  ${invNote}
  ${b&&b.capped?`<p class="note">${capText(b,f.ageCap)}</p>`:''}
  ${b&&r.shortBuy?`<p class="note" style="background:#FFC2CF">買う年に、頭金と諸費用（${man(f.down+b.house.fee)}）を払うだけの預金が足りません。</p>`:''}
- ${b?`<p class="hint">住まいの費用は毎月 約${yen(b.total*10000)}（ローン＋${b.house.mansion?'管理費・修繕積立金':'修繕の積み立て'}＋固定資産税）。物件の価格は年収の${b.mult.toFixed(1)}倍（平均は${f.move?'首都圏 7.1':'近畿圏 6.7'}倍）。${b.house.mpay2?`金利上昇後の返済は毎月${yen(b.house.mpay2*10000)}。`:''}${b.unpaid?`${end}の時点で、ローンが約${man(b.unpaid)}残っています。`:''}</p>`:''}
+ ${b?`<p class="hint">住まいの費用は毎月 約${yen(b.total*10000)}（ローン＋${b.house.mansion?'管理費・修繕積立金':'修繕の積み立て'}＋固定資産税）。物件の価格は年収の${b.mult.toFixed(1)}倍（平均は${f.move?'首都圏 7.1':'近畿圏 6.7'}倍）。${b.house.mpay2?`金利上昇後の返済は毎月${yen(b.house.mpay2*10000)}。`:''}${b.unpaid?`${end}の時点で、ローンが約${man(b.unpaid)}残っています。`:''}</p>
+ <p class="hint">家の価値（参考）：約${man(b.hv)}（${b.house.mansion?`購入価格の${b.hvPct}%`:`土地の分として価格の${b.hvPct}%`}）。売らないとお金として使えないので、資産合計と「お金が足りなくなる確率」には入れていません。</p>`:''}
  ${r.given>0?`<p class="hint">こどもNISAから子どもに渡すお金（想定リターンどおりの場合）：約${man(r.given)}。家の資産からは外しています。</p>`:''}
  <div class="row" style="margin:12px 0 6px">${seg('f.view',[['mc','ばらつき（5,000通り）'],['det','内訳（想定リターンどおり）']],view)}</div>
  <div class="chartbox"><canvas id="cv" role="img" aria-label="${end}までの資産のグラフ"></canvas><div class="tip" id="tip"></div>
@@ -753,7 +764,7 @@ function renderFutOut(){
 }
 function renderTable(r){
  const box=document.getElementById('f-table'),pc=r.pct,V=v=>`<td>${(Math.round(v)||0).toLocaleString('ja-JP')}</td>`;
- box.innerHTML=`<details class="more" ${S.f.showTable?'open':''} id="ytab"><summary>1年ごとの表を見る</summary><div class="scroll"><table class="ytable"><thead><tr><th>夫</th><th>妻</th><th>手取り収入</th><th>支出</th><th>年間収支</th><th>預金</th><th>NISA</th><th>特定口座</th><th>iDeCo</th><th>こどもNISA</th><th>資産合計</th><th>下位5%</th><th>真ん中</th><th>上位5%</th><th>できごと</th></tr></thead><tbody>${r.rows.map((x,i)=>`<tr class="${x.short?'neg':''}"><td>${x.ah}歳</td><td>${x.aw}歳</td>${[x.inc,x.exp,x.bal,x.cash,x.nisaV,x.taxV,x.ide,x.kn,x.tot,pc.p5[i],pc.p50[i],pc.p95[i]].map(V).join('')}<td>${x.ev.join('、')}</td></tr>`).join('')}</tbody></table></div><p class="hint">単位：万円。「資産合計」までは、想定リターンどおりに増えた場合の内訳です。右の3列は5,000通りの下位5%・真ん中・上位5%。赤い行は、預金と投資を使っても足りない年です。</p></details>`;
+ box.innerHTML=`<details class="more" ${S.f.showTable?'open':''} id="ytab"><summary>1年ごとの表を見る</summary><div class="scroll"><table class="ytable"><thead><tr><th>夫</th><th>妻</th><th>手取り収入</th><th>支出</th><th>年間収支</th><th>預金</th><th>NISA</th><th>特定口座</th><th>iDeCo</th><th>こどもNISA</th><th>資産合計</th><th>下位5%</th><th>真ん中</th><th>上位5%</th><th>家の価値（参考）</th><th>できごと</th></tr></thead><tbody>${r.rows.map((x,i)=>`<tr class="${x.short?'neg':''}"><td>${x.ah}歳</td><td>${x.aw}歳</td>${[x.inc,x.exp,x.bal,x.cash,x.nisaV,x.taxV,x.ide,x.kn,x.tot,pc.p5[i],pc.p50[i],pc.p95[i],x.hv].map(V).join('')}<td>${x.ev.join('、')}</td></tr>`).join('')}</tbody></table></div><p class="hint">単位：万円。「資産合計」までは、想定リターンどおりに増えた場合の内訳です。その右の3列は5,000通りの下位5%・真ん中・上位5%。家の価値（参考）は資産合計に入れていません。赤い行は、預金と投資を使っても足りない年です。</p></details>`;
 }
 
 /* ---------- グラフ ---------- */
@@ -771,7 +782,7 @@ function drawChart(ctx,W,H,r,opt={}){
   for(const p of plans)for(const v of p.series){h70=Math.max(h70,v);lo=Math.min(lo,v)}
   if(h95>h70*2.2){hi=h70*1.6;clipTop=h95}else hi=Math.max(h95,h70);
  }else{
-  for(const x of rows){const pos=Math.max(0,x.cash)+x.inv+x.ide+x.kn;hi=Math.max(hi,pos,x.tot);lo=Math.min(lo,x.cash,x.tot)}
+  for(const x of rows){const pos=Math.max(0,x.cash)+x.inv+x.ide+x.kn+(x.hv||0);hi=Math.max(hi,pos,x.tot);lo=Math.min(lo,x.cash,x.tot)}
   for(const p of plans)for(const v of p.series){hi=Math.max(hi,v);lo=Math.min(lo,v)}
  }
  const st=niceStep((hi-lo)||100);hi=Math.ceil(hi/st)*st||st;lo=Math.floor(lo/st)*st;
@@ -792,6 +803,8 @@ function drawChart(ctx,W,H,r,opt={}){
   const c0=x=>Math.max(0,x.cash);
   layer(()=>0,c0,COL.cash);layer(c0,x=>c0(x)+x.inv,COL.inv);layer(x=>c0(x)+x.inv,x=>c0(x)+x.inv+x.ide,COL.ide);layer(x=>c0(x)+x.inv+x.ide,x=>c0(x)+x.inv+x.ide+x.kn,COL.kn);
   if(rows.some(x=>x.cash<0))layer(()=>0,x=>Math.min(0,x.cash),COL.neg);
+  if(rows.some(x=>x.hv>0)){const top=x=>c0(x)+x.inv+x.ide+x.kn;layer(top,x=>top(x)+(x.hv||0),'rgba(183,166,242,.35)');
+   ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle='#7A6CC0';ctx.lineWidth=1.5;ctx.beginPath();let on=false;rows.forEach((x,i)=>{if(!(x.hv>0)){on=false;return}const y=Y(top(x)+x.hv);on?ctx.lineTo(X(i),y):ctx.moveTo(X(i),y);on=true});ctx.stroke();ctx.restore()}
   plans.forEach((p,i)=>line(p.series,PC[i],[8,6],2.5));
   line(rows.map(x=>x.tot),'#3A3350',[],2.5);
  }
@@ -839,7 +852,7 @@ function onMove(e){
  HOVER=i;drawMain();
  const r=LAST.rows[i],pc=LAST.pct;
  tip.innerHTML=S.f.view==='det'
-  ?`<b>夫${r.ah}歳・妻${r.aw}歳</b><br>資産合計 <b>${man(r.tot)}</b><br>預金 ${man(r.cash)}<br>NISA ${man(r.nisaV)}／特定口座 ${man(r.taxV)}<br>iDeCo ${man(r.ide)}${r.kn>0?`／こどもNISA ${man(r.kn)}`:''}<br>年間収支 ${man(r.bal)}${r.ev.length?`<br>${esc(r.ev.join('、'))}`:''}`
+  ?`<b>夫${r.ah}歳・妻${r.aw}歳</b><br>資産合計 <b>${man(r.tot)}</b><br>預金 ${man(r.cash)}<br>NISA ${man(r.nisaV)}／特定口座 ${man(r.taxV)}<br>iDeCo ${man(r.ide)}${r.kn>0?`／こどもNISA ${man(r.kn)}`:''}${r.hv>0?`<br>家の価値（参考） ${man(r.hv)}`:''}<br>年間収支 ${man(r.bal)}${r.ev.length?`<br>${esc(r.ev.join('、'))}`:''}`
   :`<b>夫${r.ah}歳・妻${r.aw}歳</b><br>上位5% ${man(pc.p95[i])}<br>上位30% ${man(pc.p70[i])}<br><b>真ん中 ${man(pc.p50[i])}</b><br>下位30% ${man(pc.p30[i])}<br>下位5% ${man(pc.p5[i])}<br>想定リターンどおり ${man(r.tot)}${r.ev.length?`<br>${esc(r.ev.join('、'))}`:''}`;
  tip.style.display='block';const left=Math.min(Math.max(8,x+16),cv.clientWidth-tip.offsetWidth-8);tip.style.left=left+'px';tip.style.top='60px';
 }
@@ -851,13 +864,14 @@ function condText(){
  const parts=[`夫${f.sa}歳・妻${f.wa}歳から${endAt(f)}まで`,`平均年収${f.inc}万円`];
  if(dec.length)parts.push(`生活費 月${dec.map(i=>LV_LAB[i][0]+fr(lvAt(f,30+i*10))).join('・')}万円`);
  parts.push(`定年後の生活費 ${OLDN[f.oldLvl]}（月${fr(oldLv(f))}万円）`,`子ども${f.kids}人`);
- if(f.kids>0)parts.push(WORK.find(x=>x[0]===f.work)[1]);
+ if(f.kids>0)parts.push(WORK.find(x=>x[0]===f.work)[1],f.univ==='away'?`大学は下宿（仕送り月${fr(f.shiokuri)}万円・はじめる費用${fr(f.awayStart)}万円）`:`大学は自宅から（年${fr(f.univHome)}万円）`);
  parts.push(w.style==='none'?'結婚式なし':`結婚式・旅行の自己負担${Math.round(wr.self)}万円`);
  if(f.move)parts.push(`${f.moveIn}年後に東京近郊へ`);
- parts.push(f.buy&&b?`夫${b.buyAge}歳で${h[1]}（${f.price.toLocaleString()}万円・${b.kind}${fr(b.rate0)}%・${b.term}年・夫${b.payAge}歳で完済・利息の合計 約${Math.round(b.interest).toLocaleString('ja-JP')}万円）`:'賃貸のまま');
+ parts.push(f.buy&&b?`夫${b.buyAge}歳で${h[1]}（${f.price.toLocaleString()}万円・${b.kind}${fr(b.rate0)}%・${b.term}年・夫${b.payAge}歳で完済・利息の合計 約${Math.round(b.interest).toLocaleString('ja-JP')}万円・家の価値（参考）約${Math.round(b.hv).toLocaleString('ja-JP')}万円）`:'賃貸のまま');
  parts.push(`NISA月${f.nisa}万円（${f.idx==null?'中身は未選択':(f.idx==='sp'?'S&P500':'オールカントリー')+'・'+(f.bull?'強気':'控えめ')+'・リスク年'+(f.idx==='sp'?f.riskSp:f.riskAc)+'%'}）`,`iDeCo月${f.ideco}万円×2人`);
  if(f.kids>0&&f.knisa>0)parts.push(`こどもNISA月${f.knisa}万円×${f.kids}人`);
  parts.push(`手元に残す預金 ${f.keep1}・${f.keep2}・${f.keep3}万円`);
+ if(f.taikinH>0||f.taikinW>0)parts.push(`退職金 夫${f.taikinH.toLocaleString('ja-JP')}万円・妻${f.taikinW.toLocaleString('ja-JP')}万円`);
  if(f.penRate!==1)parts.push('年金は想定の半分');
  if(f.kids>0&&f.pLeave==='year')parts.push(`${f.carer==='w'?'夫':'妻'}も育休1年`);
  if(f.buy&&f.rateUp)parts.push(`金利上昇+${f.rateUp}%`);
@@ -867,8 +881,8 @@ function tsv(){
  const r=LAST||curRes(),rows=r.rows,E=rows.length-1,pc=r.pct,f=S.f;
  const R=v=>Math.round(v);
  const L=[['ふたりのお金シミュレーション（結果）'],['プラン名','（ここにプラン名を書いてね）'],['平均年収（額面）',f.inc??0,'万円'],[`${endAt(f)}のときの資産（真ん中のケース）`,R(pc.p50[E]),'万円'],['下位5%のケース',R(pc.p5[E]),'万円'],['お金が足りなくなる確率',Math.round(r.prob*1000)/10,'%'],['条件',condText()],['単位：万円'],
-  ['夫の年齢','妻の年齢','手取り収入','支出','年間収支','預金','NISAなど','iDeCo','こどもNISA','資産合計（想定リターンどおり）','下位5%','下位30%','真ん中','上位30%','上位5%','できごと']];
- rows.forEach((x,i)=>L.push([x.ah,x.aw,R(x.inc),R(x.exp),R(x.bal),R(x.cash),R(x.inv),R(x.ide),R(x.kn),R(x.tot),R(pc.p5[i]),R(pc.p30[i]),R(pc.p50[i]),R(pc.p70[i]),R(pc.p95[i]),x.ev.join('、')]));
+  ['夫の年齢','妻の年齢','手取り収入','支出','年間収支','預金','NISAなど','iDeCo','こどもNISA','資産合計（想定リターンどおり）','下位5%','下位30%','真ん中','上位30%','上位5%','できごと','家の価値（参考）']];
+ rows.forEach((x,i)=>L.push([x.ah,x.aw,R(x.inc),R(x.exp),R(x.bal),R(x.cash),R(x.inv),R(x.ide),R(x.kn),R(x.tot),R(pc.p5[i]),R(pc.p30[i]),R(pc.p50[i]),R(pc.p70[i]),R(pc.p95[i]),x.ev.join('、'),R(x.hv)]));
  return L.map(a=>a.join('\t')).join('\n');
 }
 async function savePng(){
@@ -881,13 +895,13 @@ async function savePng(){
  x.font=F(500,18);x.fillStyle='#5A5270';
  const cond=condText();let line='',y=104;for(const ch of cond){if(x.measureText(line+ch).width>W-112){x.fillText(line,56,y);y+=26;line=''}line+=ch}x.fillText(line,56,y);y+=44;
  const bd=r.burden,end=endAt(f);
- const k=[[`${end}のときの資産（真ん中）`,man(pc.p50[E]),'#FFD9E4',[]],['下位5%のケースでも',man(pc.p5[E]),'#CFF0E2',[]],['お金が足りなくなる確率',pctOf(r.prob),'#FFF0B8',[]],['家の返済',bd?`${bd.label}（手取りの${Math.round(bd.ratio*100)}%）`:'賃貸','#D7EBFF',bd?[`${bd.term}年・${bd.kind}${fr(bd.rate0)}%${bd.rate2?'→'+fr(bd.rate2)+'%':''}・夫${bd.payAge}歳で完済`,`利息の合計 約${man(bd.interest)}`]:[]]];
- const kh=bd?156:108,kw=(W-112-36)/4;k.forEach(([a,b,col,sub],i)=>{const kx=56+i*(kw+12);x.fillStyle=col;x.beginPath();x.roundRect(kx,y,kw,kh,24);x.fill();x.fillStyle='#3A3350';x.font=F(700,18);x.fillText(a,kx+20,y+18);x.font=F(800,b.length>12?24:30,true);x.fillText(b,kx+20,y+52);
+ const k=[[`${end}のときの資産（真ん中）`,man(pc.p50[E]),'#FFD9E4',[]],['下位5%のケースでも',man(pc.p5[E]),'#CFF0E2',[]],['お金が足りなくなる確率',pctOf(r.prob),'#FFF0B8',[]],['家の返済',bd?`${bd.label}（手取りの${Math.round(bd.ratio*100)}%）`:'賃貸','#D7EBFF',bd?[`${bd.term}年・${bd.kind}${fr(bd.rate0)}%${bd.rate2?'→'+fr(bd.rate2)+'%':''}・夫${bd.payAge}歳で完済`,`利息の合計 約${man(bd.interest)}`,`家の価値（参考）約${man(bd.hv)}`]:[]]];
+ const kh=bd?182:108,kw=(W-112-36)/4;k.forEach(([a,b,col,sub],i)=>{const kx=56+i*(kw+12);x.fillStyle=col;x.beginPath();x.roundRect(kx,y,kw,kh,24);x.fill();x.fillStyle='#3A3350';x.font=F(700,18);x.fillText(a,kx+20,y+18);x.font=F(800,b.length>12?24:30,true);x.fillText(b,kx+20,y+52);
   sub.forEach((s,j)=>{let fz=18;x.font=F(700,fz);while(fz>13&&x.measureText(s).width>kw-36){fz--;x.font=F(700,fz)}x.fillStyle='#3A3350';x.fillText(s,kx+20,y+96+j*26)})});
  y+=kh+24;x.fillStyle='#FFFDFB';x.beginPath();x.roundRect(40,y,W-80,H-y-40,28);x.fill();
  x.save();x.translate(56,y+12);drawChart(x,W-112,H-y-110,r,{plans:S.plans,fs:16,bg:'#FFFDFB',view});x.restore();
  x.font=F(500,16);x.fillStyle='#5A5270';
- x.fillText(view==='mc'?'ピンクの帯は5,000通りのうち上位5%〜下位5%（うすい）と上位30%〜下位30%（こい）。赤い線が真ん中、点線が想定リターンどおり。今のお金の価値で表示。':'預金（水色）・NISAと特定口座（ピンク）・iDeCo（ミント）・こどもNISA（黄色）の積み上げ。想定リターンどおりの場合。今のお金の価値で表示。',56,H-80);
+ x.fillText(view==='mc'?'ピンクの帯は5,000通りのうち上位5%〜下位5%（うすい）と上位30%〜下位30%（こい）。赤い線が真ん中、点線が想定リターンどおり。今のお金の価値で表示。':`預金（水色）・NISAと特定口座（ピンク）・iDeCo（ミント）・こどもNISA（黄色）の積み上げ。想定リターンどおりの場合。${bd?'点線の枠は家の価値（参考・資産合計には入れない）。':''}今のお金の価値で表示。`,56,H-80);
  const blob=await new Promise(res=>c.toBlob(res,'image/png')),name='ふたりのお金シミュレーション.png';
  let dl=null;try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch(e){dl=null}
  if(dl){try{await dl.save({filename:name,data:blob});toast('画像を保存しました')}catch(e){toast(e&&e.code==='declined'?'保存をやめました':'画像を保存できませんでした')}return}
