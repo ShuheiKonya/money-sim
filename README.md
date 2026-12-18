@@ -1,8 +1,8 @@
-# money-sim
+# money-simulation
 
 ふたりのお金シミュレーター（お財布タイプ診断・結婚式と新婚旅行・未来の貯金）。
 
-公開ページ：https://shuheikonya.github.io/money-sim/
+公開ページ：https://shuheikonya.github.io/money-simulation/
 
 - 1つのHTMLファイル（index.html）だけで動きます。入力した数字はブラウザの中だけに残り、どこにも送られません（タブを閉じると消えます）。
 - 数字は日本の公的統計・国内の調査（2026年12月時点）をもとにした概算で、今のお金の価値で表示しています。将来の結果を約束するものではありません。
